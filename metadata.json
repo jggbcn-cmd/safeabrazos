@@ -1,0 +1,6 @@
+{
+  "name": "Abraçada Segura",
+  "description": "Observatori editorial sobre la seguretat de les dones al món del tango, canal confidencial de denúncies i directori d'espais segurs per ballar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

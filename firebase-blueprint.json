@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "Article editorial o notícia sobre seguretat de les dones al món del tango.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "subtitle": { "type": "string", "minLength": 10, "maxLength": 300 },
+        "category": { "type": "string", "enum": ["Investigació", "Notícies", "Protocols", "Testimonis", "Guia Pràctica"] },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "readMinutes": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "imageCaption": { "type": "string", "maxLength": 240 },
+        "pullQuote": { "type": "string", "maxLength": 400 },
+        "bodyParagraphs": { "type": "array" },
+        "marginNotes": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "createdBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "subtitle", "category", "authorName", "authorRole",
+        "publishedDate", "readMinutes", "imageUrl", "imageCaption",
+        "pullQuote", "bodyParagraphs", "marginNotes", "featured",
+        "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "SafeSpace": {
+      "title": "SafeSpace",
+      "description": "Espai de tango registrat al directori comunitari.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "spaceType": { "type": "string", "enum": ["Milonga", "Pràctica", "Escola", "Festival"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "schedule": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "protocolSummary": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "commitments": { "type": "array" },
+        "safetyContact": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "websiteUrl": { "type": "string", "maxLength": 250 },
+        "verifiedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "spaceType", "city", "neighborhood", "address",
+        "schedule", "description", "protocolSummary", "commitments",
+        "safetyContact", "websiteUrl", "verifiedBy", "createdBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SpaceReview": {
+      "title": "SpaceReview",
+      "description": "Ressenya i verificació comunitària sobre la seguretat d'una milonga o escola de tango.",
+      "type": "object",
+      "properties": {
+        "spaceKey": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 140 },
+        "spaceName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "reviewerUid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reviewerLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "safetyScore": { "type": "number" },
+        "hasVisibleProtocol": { "type": "boolean" },
+        "respectfulCabeceo": { "type": "boolean" },
+        "staffResponsive": { "type": "boolean" },
+        "comment": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "spaceKey", "spaceName", "city", "reviewerUid", "reviewerLabel",
+        "safetyScore", "hasVisibleProtocol", "respectfulCabeceo",
+        "staffResponsive", "comment", "createdAt"
+      ]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Denúncia confidencial amb seguiment vinculada a un compte verificat.",
+      "type": "object",
+      "properties": {
+        "caseCode": { "type": "string", "pattern": "^AS-[0-9]{4}-[A-Z0-9]{4}$", "maxLength": 20 },
+        "reporterUid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "anonymousToModerators": { "type": "boolean" },
+        "reporterAlias": { "type": "string", "maxLength": 80 },
+        "incidentType": {
+          "type": "string",
+          "enum": [
+            "Assetjament verbal o sexista",
+            "Contacte físic no consentit",
+            "Abús de poder en classes",
+            "Intimidació o seguiment",
+            "Manca d'actuació organitzativa",
+            "Altra situació de risc"
+          ]
+        },
+        "urgency": { "type": "string", "enum": ["Situació recurrent", "Incident puntual", "Risc immediat"] },
+        "spaceName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "incidentDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 15, "maxLength": 2000 },
+        "requestedAction": {
+          "type": "string",
+          "enum": [
+            "Registre confidencial",
+            "Mediació amb l'organització",
+            "Alerta comunitària interna",
+            "Orientació i suport"
+          ]
+        },
+        "status": { "type": "string", "enum": ["rebut", "en_revisio", "protocol_activat", "tancat"] },
+        "moderatorNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "caseCode", "reporterUid", "anonymousToModerators", "reporterAlias",
+        "incidentType", "urgency", "spaceName", "city", "incidentDate",
+        "description", "requestedAction", "status", "moderatorNote",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AnonymousReport": {
+      "title": "AnonymousReport",
+      "description": "Bústia de denúncia 100% anònima sense registre ni dades personals.",
+      "type": "object",
+      "properties": {
+        "caseCode": { "type": "string", "pattern": "^AS-[0-9]{4}-[A-Z0-9]{4}$", "maxLength": 20 },
+        "incidentType": {
+          "type": "string",
+          "enum": [
+            "Assetjament verbal o sexista",
+            "Contacte físic no consentit",
+            "Abús de poder en classes",
+            "Intimidació o seguiment",
+            "Manca d'actuació organitzativa",
+            "Altra situació de risc"
+          ]
+        },
+        "urgency": { "type": "string", "enum": ["Situació recurrent", "Incident puntual", "Risc immediat"] },
+        "spaceName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "incidentDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 15, "maxLength": 2000 },
+        "requestedAction": {
+          "type": "string",
+          "enum": [
+            "Registre confidencial",
+            "Mediació amb l'organització",
+            "Alerta comunitària interna",
+            "Orientació i suport"
+          ]
+        },
+        "safeReturnRequested": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["rebut", "en_revisio", "protocol_activat", "tancat"] },
+        "moderatorNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "caseCode", "incidentType", "urgency", "spaceName", "city",
+        "incidentDate", "description", "requestedAction", "safeReturnRequested",
+        "status", "moderatorNote", "createdAt", "updatedAt"
+      ]
+    },
+    "SpaceNomination": {
+      "title": "SpaceNomination",
+      "description": "Proposta comunitària per incorporar un nou espai segur al directori.",
+      "type": "object",
+      "properties": {
+        "nomineeUid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "spaceType": { "type": "string", "enum": ["Milonga", "Pràctica", "Escola", "Festival"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "schedule": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "whySafe": { "type": "string", "minLength": 15, "maxLength": 1000 },
+        "contactInfo": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "status": { "type": "string", "enum": ["pendent", "aprovat", "rebutjat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nomineeUid", "name", "spaceType", "city", "neighborhood",
+        "address", "schedule", "whySafe", "contactInfo", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Document marcador de rol d'administració verificat.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"] },
+        "assignedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "assignedAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Articles i notícies públiques de l'Observatori Abraçada Segura."
+    },
+    "/safe_spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/SafeSpace" },
+      "description": "Directori públic d'espais segurs verificats per ballar tango."
+    },
+    "/space_reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/SpaceReview" },
+      "description": "Ressenyes i verificacions comunitàries de seguretat sobre espais de tango."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Denúncies confidencials vinculades a usuàries verificades."
+    },
+    "/anonymous_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/AnonymousReport" },
+      "description": "Bústia de denúncies 100% anònimes (només creació pública validada, lectura exclusiva per a moderació)."
+    },
+    "/space_nominations/{nominationId}": {
+      "schema": { "$ref": "#/entities/SpaceNomination" },
+      "description": "Propostes comunitàries d'espais segurs pendents de revisió."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Control d'accés per a moderadores i editores autoritzades."
+    }
+  }
+}

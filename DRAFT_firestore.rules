@@ -1,0 +1,395 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check document (single doc get only)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'jordigil2009@gmail.com'
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+        'title', 'subtitle', 'category', 'authorName', 'authorRole',
+        'publishedDate', 'readMinutes', 'imageUrl', 'imageCaption',
+        'pullQuote', 'bodyParagraphs', 'marginNotes', 'featured',
+        'createdBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'subtitle', 'category', 'authorName', 'authorRole',
+        'publishedDate', 'readMinutes', 'imageUrl', 'imageCaption',
+        'pullQuote', 'bodyParagraphs', 'marginNotes', 'featured',
+        'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 5 && data.title.size() <= 160 &&
+      data.subtitle is string && data.subtitle.size() >= 10 && data.subtitle.size() <= 300 &&
+      data.category in ['Investigació', 'Notícies', 'Protocols', 'Testimonis', 'Guia Pràctica'] &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+      data.authorRole is string && data.authorRole.size() >= 2 && data.authorRole.size() <= 120 &&
+      data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 40 &&
+      data.readMinutes is number && data.readMinutes >= 1 && data.readMinutes <= 60 &&
+      data.imageUrl is string && data.imageUrl.size() <= 300 &&
+      data.imageCaption is string && data.imageCaption.size() <= 240 &&
+      data.pullQuote is string && data.pullQuote.size() <= 400 &&
+      data.bodyParagraphs is list && data.bodyParagraphs.size() >= 1 && data.bodyParagraphs.size() <= 20 &&
+      data.bodyParagraphs[0] is string && data.bodyParagraphs[0].size() <= 2000 &&
+      data.marginNotes is list && data.marginNotes.size() <= 8 &&
+      (data.marginNotes.size() == 0 || (data.marginNotes[0] is string && data.marginNotes[0].size() <= 400)) &&
+      data.featured is bool &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSafeSpace(data) {
+      return data.keys().hasAll([
+        'name', 'spaceType', 'city', 'neighborhood', 'address',
+        'schedule', 'description', 'protocolSummary', 'commitments',
+        'safetyContact', 'websiteUrl', 'verifiedBy', 'createdBy',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'spaceType', 'city', 'neighborhood', 'address',
+        'schedule', 'description', 'protocolSummary', 'commitments',
+        'safetyContact', 'websiteUrl', 'verifiedBy', 'createdBy',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.spaceType in ['Milonga', 'Pràctica', 'Escola', 'Festival'] &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80 &&
+      data.address is string && data.address.size() >= 4 && data.address.size() <= 200 &&
+      data.schedule is string && data.schedule.size() >= 4 && data.schedule.size() <= 160 &&
+      data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+      data.protocolSummary is string && data.protocolSummary.size() >= 10 && data.protocolSummary.size() <= 800 &&
+      data.commitments is list && data.commitments.size() >= 1 && data.commitments.size() <= 8 &&
+      data.commitments[0] is string && data.commitments[0].size() <= 160 &&
+      data.safetyContact is string && data.safetyContact.size() >= 3 && data.safetyContact.size() <= 140 &&
+      data.websiteUrl is string && data.websiteUrl.size() <= 250 &&
+      data.verifiedBy is string && data.verifiedBy.size() >= 2 && data.verifiedBy.size() <= 120 &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSpaceReview(data) {
+      return data.keys().hasAll([
+        'spaceKey', 'spaceName', 'city', 'reviewerUid', 'reviewerLabel',
+        'safetyScore', 'hasVisibleProtocol', 'respectfulCabeceo',
+        'staffResponsive', 'comment', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'spaceKey', 'spaceName', 'city', 'reviewerUid', 'reviewerLabel',
+        'safetyScore', 'hasVisibleProtocol', 'respectfulCabeceo',
+        'staffResponsive', 'comment', 'createdAt'
+      ]) &&
+      isValidId(data.spaceKey) &&
+      data.spaceName is string && data.spaceName.size() >= 2 && data.spaceName.size() <= 140 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      isValidId(data.reviewerUid) &&
+      data.reviewerLabel is string && data.reviewerLabel.size() >= 2 && data.reviewerLabel.size() <= 80 &&
+      data.safetyScore is number && data.safetyScore >= 1 && data.safetyScore <= 5 &&
+      data.hasVisibleProtocol is bool &&
+      data.respectfulCabeceo is bool &&
+      data.staffResponsive is bool &&
+      data.comment is string && data.comment.size() >= 10 && data.comment.size() <= 1000 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+        'caseCode', 'reporterUid', 'anonymousToModerators', 'reporterAlias',
+        'incidentType', 'urgency', 'spaceName', 'city', 'incidentDate',
+        'description', 'requestedAction', 'status', 'moderatorNote',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'caseCode', 'reporterUid', 'anonymousToModerators', 'reporterAlias',
+        'incidentType', 'urgency', 'spaceName', 'city', 'incidentDate',
+        'description', 'requestedAction', 'status', 'moderatorNote',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.caseCode is string && data.caseCode.size() <= 20 && data.caseCode.matches('^AS-[0-9]{4}-[A-Z0-9]{4}$') &&
+      isValidId(data.reporterUid) &&
+      data.anonymousToModerators is bool &&
+      data.reporterAlias is string && data.reporterAlias.size() <= 80 &&
+      data.incidentType in [
+        'Assetjament verbal o sexista',
+        'Contacte físic no consentit',
+        'Abús de poder en classes',
+        'Intimidació o seguiment',
+        'Manca d\'actuació organitzativa',
+        'Altra situació de risc'
+      ] &&
+      data.urgency in ['Situació recurrent', 'Incident puntual', 'Risc immediat'] &&
+      data.spaceName is string && data.spaceName.size() >= 2 && data.spaceName.size() <= 140 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.incidentDate is string && data.incidentDate.size() >= 4 && data.incidentDate.size() <= 40 &&
+      data.description is string && data.description.size() >= 15 && data.description.size() <= 2000 &&
+      data.requestedAction in [
+        'Registre confidencial',
+        'Mediació amb l\'organització',
+        'Alerta comunitària interna',
+        'Orientació i suport'
+      ] &&
+      data.status in ['rebut', 'en_revisio', 'protocol_activat', 'tancat'] &&
+      data.moderatorNote is string && data.moderatorNote.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAnonymousReport(data) {
+      return data.keys().hasAll([
+        'caseCode', 'incidentType', 'urgency', 'spaceName', 'city',
+        'incidentDate', 'description', 'requestedAction', 'safeReturnRequested',
+        'status', 'moderatorNote', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'caseCode', 'incidentType', 'urgency', 'spaceName', 'city',
+        'incidentDate', 'description', 'requestedAction', 'safeReturnRequested',
+        'status', 'moderatorNote', 'createdAt', 'updatedAt'
+      ]) &&
+      data.caseCode is string && data.caseCode.size() <= 20 && data.caseCode.matches('^AS-[0-9]{4}-[A-Z0-9]{4}$') &&
+      data.incidentType in [
+        'Assetjament verbal o sexista',
+        'Contacte físic no consentit',
+        'Abús de poder en classes',
+        'Intimidació o seguiment',
+        'Manca d\'actuació organitzativa',
+        'Altra situació de risc'
+      ] &&
+      data.urgency in ['Situació recurrent', 'Incident puntual', 'Risc immediat'] &&
+      data.spaceName is string && data.spaceName.size() >= 2 && data.spaceName.size() <= 140 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.incidentDate is string && data.incidentDate.size() >= 4 && data.incidentDate.size() <= 40 &&
+      data.description is string && data.description.size() >= 15 && data.description.size() <= 2000 &&
+      data.requestedAction in [
+        'Registre confidencial',
+        'Mediació amb l\'organització',
+        'Alerta comunitària interna',
+        'Orientació i suport'
+      ] &&
+      data.safeReturnRequested is bool &&
+      data.status in ['rebut', 'en_revisio', 'protocol_activat', 'tancat'] &&
+      data.moderatorNote is string && data.moderatorNote.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidNomination(data) {
+      return data.keys().hasAll([
+        'nomineeUid', 'name', 'spaceType', 'city', 'neighborhood',
+        'address', 'schedule', 'whySafe', 'contactInfo', 'status',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'nomineeUid', 'name', 'spaceType', 'city', 'neighborhood',
+        'address', 'schedule', 'whySafe', 'contactInfo', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.nomineeUid) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.spaceType in ['Milonga', 'Pràctica', 'Escola', 'Festival'] &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80 &&
+      data.address is string && data.address.size() >= 4 && data.address.size() <= 200 &&
+      data.schedule is string && data.schedule.size() >= 4 && data.schedule.size() <= 160 &&
+      data.whySafe is string && data.whySafe.size() >= 15 && data.whySafe.size() <= 1000 &&
+      data.contactInfo is string && data.contactInfo.size() >= 3 && data.contactInfo.size() <= 140 &&
+      data.status in ['pendent', 'aprovat', 'rebutjat'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if resource.data.title is string;
+
+      allow create: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'category', 'authorName', 'authorRole',
+          'publishedDate', 'readMinutes', 'imageUrl', 'imageCaption',
+          'pullQuote', 'bodyParagraphs', 'marginNotes', 'featured', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /safe_spaces/{spaceId} {
+      allow get: if isValidId(spaceId);
+      allow list: if resource.data.name is string;
+
+      allow create: if isAdmin() &&
+        isValidId(spaceId) &&
+        isValidSafeSpace(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(spaceId) &&
+        isValidSafeSpace(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'spaceType', 'city', 'neighborhood', 'address',
+          'schedule', 'description', 'protocolSummary', 'commitments',
+          'safetyContact', 'websiteUrl', 'verifiedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(spaceId);
+    }
+
+    match /space_reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.spaceKey is string;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidSpaceReview(incoming()) &&
+        incoming().reviewerUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() && isValidId(reviewId) &&
+        (existing().reviewerUid == request.auth.uid || isAdmin());
+    }
+
+    match /reports/{reportId} {
+      allow get: if isVerifiedUser() && isValidId(reportId) &&
+        (existing().reporterUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser() &&
+        (resource.data.reporterUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().reporterUid == request.auth.uid &&
+        incoming().status == 'rebut' &&
+        incoming().moderatorNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().reporterUid == existing().reporterUid &&
+        incoming().caseCode == existing().caseCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'moderatorNote', 'updatedAt'
+          ])) ||
+          (existing().reporterUid == request.auth.uid &&
+            existing().status != 'tancat' &&
+            incoming().status == existing().status &&
+            incoming().moderatorNote == existing().moderatorNote &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'description', 'urgency', 'requestedAction', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    match /anonymous_reports/{reportId} {
+      allow get: if isAdmin() && isValidId(reportId);
+      allow list: if isAdmin();
+
+      // Write-only anonymous dropbox: strictly schema-validated, zero read/list/update for public
+      allow create: if isValidId(reportId) &&
+        isValidAnonymousReport(incoming()) &&
+        incoming().status == 'rebut' &&
+        incoming().moderatorNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(reportId) &&
+        isValidAnonymousReport(incoming()) &&
+        incoming().caseCode == existing().caseCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'moderatorNote', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    match /space_nominations/{nominationId} {
+      allow get: if isVerifiedUser() && isValidId(nominationId) &&
+        (existing().nomineeUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser() &&
+        (resource.data.nomineeUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(nominationId) &&
+        isValidNomination(incoming()) &&
+        incoming().nomineeUid == request.auth.uid &&
+        incoming().status == 'pendent' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(nominationId) &&
+        isValidNomination(incoming()) &&
+        incoming().nomineeUid == existing().nomineeUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(nominationId);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}
