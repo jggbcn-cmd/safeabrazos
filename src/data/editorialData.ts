@@ -26,14 +26,14 @@ export const INITIAL_ARTICLES: Article[] = [
       'El respecte a la pista no pot dependre de la capacitat individual d’esquivar una abraçada incòmoda; ha de ser una responsabilitat col·lectiva de la sala.',
     bodyParagraphs: [
       'Durant dècades, la literatura del tango social ha idealitzat la milonga com un espai regit per codis subtils i elegants: la mirada, el cabeceo, la pausa respectuosa entre tandes. Però per a moltes dones que freqüenten sales de ball arreu d’Europa i Amèrica Llatina, aquests mateixos codis sovint operen com un mur de silenci quan algú traspassa els límits del consentiment.',
-      'Entre el febrer i l’octubre d’enguany, l’Observatori Abraçada Segura ha recollit testimonis en profunditat de ballarines amateurs i professionals. El patró es repeteix amb precisió: comentaris no sol·licitats sobre el cos durant la tanda, pressió excessiva a l’esquena per impedir la separació de l’abraçada, o insistència a la sortida quan una dona declina ballar.',
+      'Entre el febrer i l’octubre d’enguany, l’Observatori Safe Abrazos ha recollit testimonis en profunditat de ballarines amateurs i professionals. El patró es repeteix amb precisió: comentaris no sol·licitats sobre el cos durant la tanda, pressió excessiva a l’esquena per impedir la separació de l’abraçada, o insistència a la sortida quan una dona declina ballar.',
       'El factor determinant perquè una ballarina torni o abandoni una sala no és l’absència absoluta de conflictes, sinó la resposta visible de l’organització. Quan una milonga compta amb una persona referent identificada i un protocol clar, la percepció de seguretat augmenta de manera immediata i els comportaments invasius cessen abans d’escalar.',
       'Les experiències pioneres a Barcelona, València i Buenos Aires demostren que l’equilibri entre tradició i cures no només és possible, sinó que revitalitza les pistes: les pràctiques amb rols intercanviables i normes explícites de consentiment han vist créixer l’assistència de dones novelles sense por d’exposar-se a situacions incòmodes.',
     ],
     marginNotes: [
       'Nota 01: El 68% de les entrevistades assenyala que abandonar la pista a mitja tanda encara genera estigma social en sales sense protocol.',
       'Nota 02: Les sales amb referent de seguretat visible registren una caiguda dràstica dels incidents repetits.',
-      'Font: Informe anual de convivència en balls socials (2026), Observatori Abraçada Segura.',
+      'Font: Informe anual de convivència en balls socials (2026), Observatori Safe Abrazos.',
     ],
     featured: true,
     isEditorialSeed: true,
@@ -149,7 +149,7 @@ export const INITIAL_ARTICLES: Article[] = [
     subtitle:
       "Més enllà de la pista, el retorn a casa, la distribució de les taules i la visibilitat dels accessos marquen la diferència en les milongues nocturnes.",
     category: 'Protocols',
-    authorName: 'Equip Tècnic Abraçada Segura',
+    authorName: 'Equip Tècnic Safe Abrazos',
     authorRole: 'Àrea d’Urbanisme i Espais Culturals',
     publishedDate: '14 oct. 2026',
     readMinutes: 4,

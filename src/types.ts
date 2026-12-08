@@ -124,6 +124,63 @@ export interface SpaceNomination {
   updatedAt?: unknown;
 }
 
+export type SupportSpecialty =
+  | 'Psicologia del trauma'
+  | 'Assessoria jurídica'
+  | 'Atenció mèdica i crisi'
+  | 'Treball social i acompanyament'
+  | 'Teràpia corporal i somàtica';
+
+export type SupportFocus =
+  | 'Agressions físiques i psicològiques'
+  | 'Agressions psicològiques i assetjament'
+  | 'Agressions físiques i sexuals'
+  | 'Suport integral a víctimes';
+
+export type SupportModality = 'Presencial' | 'Online' | 'Presencial i Online';
+
+export interface SupportProfessional {
+  id: string;
+  name: string;
+  specialty: SupportSpecialty;
+  supportFocus: SupportFocus;
+  modality: SupportModality;
+  city: string;
+  address: string;
+  placeId: string;
+  collegiateNumber: string;
+  languages: string;
+  contactPhone: string;
+  contactEmail: string;
+  websiteUrl: string;
+  description: string;
+  verifiedBy: string;
+  createdBy?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ProfessionalNomination {
+  id: string;
+  nomineeUid: string;
+  name: string;
+  specialty: SupportSpecialty;
+  supportFocus: SupportFocus;
+  modality: SupportModality;
+  city: string;
+  address: string;
+  placeId: string;
+  collegiateNumber: string;
+  languages: string;
+  contactPhone: string;
+  contactEmail: string;
+  websiteUrl: string;
+  whyVerified: string;
+  status: 'pendent' | 'aprovat' | 'rebutjat';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export const FIELD_LIMITS = {
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,
   CASE_CODE_PATTERN: /^AS-[0-9]{4}-[A-Z0-9]{4}$/,

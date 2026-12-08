@@ -34,8 +34,8 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerifiedUser() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'jordigil2009@gmail.com'
+        request.auth.token.email == 'jordigil2009@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
@@ -59,7 +59,7 @@ service cloud.firestore {
       data.authorRole is string && data.authorRole.size() >= 2 && data.authorRole.size() <= 120 &&
       data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 40 &&
       data.readMinutes is number && data.readMinutes >= 1 && data.readMinutes <= 60 &&
-      data.imageUrl is string && data.imageUrl.size() <= 300 &&
+      data.imageUrl is string && data.imageUrl.size() <= 250000 &&
       data.imageCaption is string && data.imageCaption.size() <= 240 &&
       data.pullQuote is string && data.pullQuote.size() <= 400 &&
       data.bodyParagraphs is list && data.bodyParagraphs.size() >= 1 && data.bodyParagraphs.size() <= 20 &&
@@ -227,10 +227,93 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidSupportProfessional(data) {
+      return data.keys().hasAll([
+        'name', 'specialty', 'supportFocus', 'modality', 'city', 'address',
+        'placeId', 'collegiateNumber', 'languages', 'contactPhone',
+        'contactEmail', 'websiteUrl', 'description', 'verifiedBy',
+        'createdBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'specialty', 'supportFocus', 'modality', 'city', 'address',
+        'placeId', 'collegiateNumber', 'languages', 'contactPhone',
+        'contactEmail', 'websiteUrl', 'description', 'verifiedBy',
+        'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.specialty in [
+        'Psicologia del trauma',
+        'Assessoria jurídica',
+        'Atenció mèdica i crisi',
+        'Treball social i acompanyament',
+        'Teràpia corporal i somàtica'
+      ] &&
+      data.supportFocus in [
+        'Agressions físiques i psicològiques',
+        'Agressions psicològiques i assetjament',
+        'Agressions físiques i sexuals',
+        'Suport integral a víctimes'
+      ] &&
+      data.modality in ['Presencial', 'Online', 'Presencial i Online'] &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.address is string && data.address.size() >= 4 && data.address.size() <= 200 &&
+      data.placeId is string && data.placeId.size() <= 140 &&
+      data.collegiateNumber is string && data.collegiateNumber.size() >= 2 && data.collegiateNumber.size() <= 100 &&
+      data.languages is string && data.languages.size() >= 2 && data.languages.size() <= 120 &&
+      data.contactPhone is string && data.contactPhone.size() <= 40 &&
+      data.contactEmail is string && data.contactEmail.size() <= 120 &&
+      data.websiteUrl is string && data.websiteUrl.size() <= 250 &&
+      data.description is string && data.description.size() >= 15 && data.description.size() <= 800 &&
+      data.verifiedBy is string && data.verifiedBy.size() >= 2 && data.verifiedBy.size() <= 120 &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProfessionalNomination(data) {
+      return data.keys().hasAll([
+        'nomineeUid', 'name', 'specialty', 'supportFocus', 'modality', 'city',
+        'address', 'placeId', 'collegiateNumber', 'languages', 'contactPhone',
+        'contactEmail', 'websiteUrl', 'whyVerified', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'nomineeUid', 'name', 'specialty', 'supportFocus', 'modality', 'city',
+        'address', 'placeId', 'collegiateNumber', 'languages', 'contactPhone',
+        'contactEmail', 'websiteUrl', 'whyVerified', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.nomineeUid) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.specialty in [
+        'Psicologia del trauma',
+        'Assessoria jurídica',
+        'Atenció mèdica i crisi',
+        'Treball social i acompanyament',
+        'Teràpia corporal i somàtica'
+      ] &&
+      data.supportFocus in [
+        'Agressions físiques i psicològiques',
+        'Agressions psicològiques i assetjament',
+        'Agressions físiques i sexuals',
+        'Suport integral a víctimes'
+      ] &&
+      data.modality in ['Presencial', 'Online', 'Presencial i Online'] &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      data.address is string && data.address.size() >= 4 && data.address.size() <= 200 &&
+      data.placeId is string && data.placeId.size() <= 140 &&
+      data.collegiateNumber is string && data.collegiateNumber.size() >= 2 && data.collegiateNumber.size() <= 100 &&
+      data.languages is string && data.languages.size() >= 2 && data.languages.size() <= 120 &&
+      data.contactPhone is string && data.contactPhone.size() <= 40 &&
+      data.contactEmail is string && data.contactEmail.size() <= 120 &&
+      data.websiteUrl is string && data.websiteUrl.size() <= 250 &&
+      data.whyVerified is string && data.whyVerified.size() >= 15 && data.whyVerified.size() <= 800 &&
+      data.status in ['pendent', 'aprovat', 'rebutjat'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
+    // Public non-PII editorial articles
     match /articles/{articleId} {
       allow get: if isValidId(articleId);
-      allow list: if resource.data.title is string;
+      allow list: if true;
 
       allow create: if isAdmin() &&
         isValidId(articleId) &&
@@ -254,9 +337,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(articleId);
     }
 
+    // Public non-PII verified safe spaces directory
     match /safe_spaces/{spaceId} {
       allow get: if isValidId(spaceId);
-      allow list: if resource.data.name is string;
+      allow list: if true;
 
       allow create: if isAdmin() &&
         isValidId(spaceId) &&
@@ -280,9 +364,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(spaceId);
     }
 
+    // Public non-PII community safety reviews
     match /space_reviews/{reviewId} {
       allow get: if isValidId(reviewId);
-      allow list: if resource.data.spaceKey is string;
+      allow list: if true;
 
       allow create: if isVerifiedUser() &&
         isValidId(reviewId) &&
@@ -293,15 +378,15 @@ service cloud.firestore {
       allow update: if false;
 
       allow delete: if isVerifiedUser() && isValidId(reviewId) &&
-        (existing().reviewerUid == request.auth.uid || isAdmin());
+        (isAdmin() || existing().reviewerUid == request.auth.uid);
     }
 
     match /reports/{reportId} {
       allow get: if isVerifiedUser() && isValidId(reportId) &&
-        (existing().reporterUid == request.auth.uid || isAdmin());
+        (isAdmin() || existing().reporterUid == request.auth.uid);
 
       allow list: if isVerifiedUser() &&
-        (resource.data.reporterUid == request.auth.uid || isAdmin());
+        (isAdmin() || resource.data.reporterUid == request.auth.uid);
 
       allow create: if isVerifiedUser() &&
         isValidId(reportId) &&
@@ -362,10 +447,10 @@ service cloud.firestore {
 
     match /space_nominations/{nominationId} {
       allow get: if isVerifiedUser() && isValidId(nominationId) &&
-        (existing().nomineeUid == request.auth.uid || isAdmin());
+        (isAdmin() || existing().nomineeUid == request.auth.uid);
 
       allow list: if isVerifiedUser() &&
-        (resource.data.nomineeUid == request.auth.uid || isAdmin());
+        (isAdmin() || resource.data.nomineeUid == request.auth.uid);
 
       allow create: if isVerifiedUser() &&
         isValidId(nominationId) &&
@@ -378,6 +463,59 @@ service cloud.firestore {
       allow update: if isAdmin() &&
         isValidId(nominationId) &&
         isValidNomination(incoming()) &&
+        incoming().nomineeUid == existing().nomineeUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(nominationId);
+    }
+
+    // Public non-PII vetted support professionals directory
+    match /support_professionals/{profId} {
+      allow get: if isValidId(profId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(profId) &&
+        isValidSupportProfessional(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(profId) &&
+        isValidSupportProfessional(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'specialty', 'supportFocus', 'modality', 'city', 'address',
+          'placeId', 'collegiateNumber', 'languages', 'contactPhone',
+          'contactEmail', 'websiteUrl', 'description', 'verifiedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(profId);
+    }
+
+    match /professional_nominations/{nominationId} {
+      allow get: if isVerifiedUser() && isValidId(nominationId) &&
+        (isAdmin() || existing().nomineeUid == request.auth.uid);
+
+      allow list: if isVerifiedUser() &&
+        (isAdmin() || resource.data.nomineeUid == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(nominationId) &&
+        isValidProfessionalNomination(incoming()) &&
+        incoming().nomineeUid == request.auth.uid &&
+        incoming().status == 'pendent' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(nominationId) &&
+        isValidProfessionalNomination(incoming()) &&
         incoming().nomineeUid == existing().nomineeUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&

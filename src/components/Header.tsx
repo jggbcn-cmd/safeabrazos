@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           className="inline-flex items-center gap-2.5 font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#881337]"
         >
-          <BrandLogo className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+          <BrandLogo className="h-8 sm:h-9" />
           <span>{t.brandName}</span>
         </a>
 

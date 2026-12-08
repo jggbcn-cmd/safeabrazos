@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { X, ArrowLeft } from 'lucide-react';
+import { X, ArrowLeft, Pencil } from 'lucide-react';
 import type { Article } from '../types';
 import type { TranslationBundle } from '../i18n/translations';
+import { FormattedArticleBody, FormattedText } from '../utils/richText';
 
 interface ArticleReaderModalProps {
   t: TranslationBundle;
   article: Article | null;
+  canEdit?: boolean;
+  onEditClick?: (article: Article) => void;
   onClose: () => void;
   onReportClick: () => void;
 }
@@ -13,6 +16,8 @@ interface ArticleReaderModalProps {
 export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   t,
   article,
+  canEdit = false,
+  onEditClick,
   onClose,
   onReportClick,
 }) => {
@@ -69,14 +74,26 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               {categoryLabel} · {article.publishedDate} ·{' '}
               {t.reader.readTimeLabel(article.readMinutes)}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t.reader.closeReader}
-              className="p-2 text-[#57534E] hover:text-[#1C1917] transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {canEdit && onEditClick && (
+                <button
+                  type="button"
+                  onClick={() => onEditClick(article)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#D6CEBE] text-[#1C1917] hover:border-[#881337] hover:text-[#881337] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  {t.drawer.editBtn}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t.reader.closeReader}
+                className="p-2 text-[#57534E] hover:text-[#1C1917] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -119,27 +136,18 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   className="w-full h-full object-cover"
                 />
               </div>
-              <figcaption className="mt-2.5 text-xs font-serif italic text-[#57534E]">
-                {article.imageCaption}
-              </figcaption>
+              {article.imageCaption ? (
+                <figcaption className="mt-2.5 text-xs font-serif italic text-[#57534E]">
+                  {article.imageCaption}
+                </figcaption>
+              ) : null}
             </figure>
           ) : null}
 
           {/* Asymmetric 70% / 30% Reading Canvas */}
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 max-w-2xl space-y-6">
-              {article.bodyParagraphs.map((paragraph, idx) => (
-                <p
-                  key={idx}
-                  className={`text-base sm:text-[17px] text-[#292524] leading-[1.8] ${
-                    idx === 0
-                      ? 'first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#881337]'
-                      : ''
-                  }`}
-                >
-                  {paragraph}
-                </p>
-              ))}
+              <FormattedArticleBody paragraphs={article.bodyParagraphs} />
 
               {/* Centered Pull Quote with top/bottom hairlines */}
               {article.pullQuote ? (
@@ -153,18 +161,20 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
             {/* 30% Margin Notes & Action Rail */}
             <aside className="lg:col-span-4 space-y-6 lg:border-l lg:border-[#E6E1D6] lg:pl-8">
-              <div>
-                <h2 className="font-serif text-lg font-semibold text-[#1C1917] pb-2 border-b border-[#E6E1D6]">
-                  {t.reader.marginNotesHeading}
-                </h2>
-                <ul className="mt-4 space-y-4">
-                  {article.marginNotes.map((note, idx) => (
-                    <li key={idx} className="text-xs text-[#57534E] leading-relaxed">
-                      {note}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {article.marginNotes.length > 0 && (
+                <div>
+                  <h2 className="font-serif text-lg font-semibold text-[#1C1917] pb-2 border-b border-[#E6E1D6]">
+                    {t.reader.marginNotesHeading}
+                  </h2>
+                  <ul className="mt-4 space-y-4">
+                    {article.marginNotes.map((note, idx) => (
+                      <li key={idx} className="text-xs text-[#57534E] leading-relaxed">
+                        <FormattedText text={note} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="p-5 bg-[#F2EFE9] border border-[#E6E1D6] space-y-3">
                 <h3 className="font-serif text-lg font-semibold text-[#1C1917]">

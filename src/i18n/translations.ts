@@ -5,6 +5,9 @@ import type {
   ReportStatus,
   RequestedAction,
   SpaceType,
+  SupportFocus,
+  SupportModality,
+  SupportSpecialty,
 } from '../types';
 
 export type LanguageCode = 'es' | 'ca' | 'en' | 'fr' | 'de';
@@ -140,6 +143,52 @@ export interface TranslationBundle {
     reviewConsentTag: string;
     selectMarkerPrompt: string;
     approvedDirectoryTitle: string;
+    filterAll: string;
+    filterSpaces: string;
+    filterProfessionals: string;
+    legendProfessional: string;
+    addProToggleOpen: string;
+    addProToggleClose: string;
+    proFormTitleAdmin: string;
+    proFormTitleCommunity: string;
+    proFormSubtitleAdmin: string;
+    proFormSubtitleCommunity: string;
+    proNameLabel: string;
+    proNamePlaceholder: string;
+    proSpecialtyLabel: string;
+    proFocusLabel: string;
+    proModalityLabel: string;
+    proCityLabel: string;
+    proAddressLabel: string;
+    proAddressPlaceholder: string;
+    proLocateBtn: string;
+    proLocatingBtn: string;
+    proLocatedOk: string;
+    proLocateNotFound: string;
+    proCollegiateLabel: string;
+    proCollegiatePlaceholder: string;
+    proLanguagesLabel: string;
+    proLanguagesPlaceholder: string;
+    proPhoneLabel: string;
+    proEmailLabel: string;
+    proWebLabel: string;
+    proDescLabel: string;
+    proDescPlaceholder: string;
+    proErrMin: (min: number) => string;
+    proErrLocation: string;
+    proSuccessAdmin: string;
+    proSuccessCommunity: string;
+    proSubmitAdminBtn: string;
+    proSubmitCommunityBtn: string;
+    infoProfessional: string;
+    selectedProfessionalVerified: string;
+    proDirectoryTitle: string;
+    proDirectorySubtitle: string;
+    proModalityLabelCard: string;
+    proFocusLabelCard: string;
+    proCredentialLabelCard: string;
+    proLanguagesLabelCard: string;
+    proContactLabelCard: string;
   };
   protocols: {
     kicker: string;
@@ -212,6 +261,7 @@ export interface TranslationBundle {
     tabMyReports: (count: number) => string;
     tabAdminReports: (count: number) => string;
     tabAdminSpaces: (count: number) => string;
+    tabAdminPros: (count: number) => string;
     tabAdminArticles: string;
     anonExplainerTitle: string;
     anonExplainerBody: string;
@@ -243,6 +293,47 @@ export interface TranslationBundle {
     nomApprovedMsg: (name: string) => string;
     nomRejectedMsg: (name: string) => string;
     articlePublishedMsg: string;
+    noProNominations: string;
+    proApprovedMsg: (name: string) => string;
+    proRejectedMsg: (name: string) => string;
+    publishedProsHeading: (count: number) => string;
+    deleteProBtn: string;
+    proDeletedMsg: (name: string) => string;
+    editArticleTitle: string;
+    artUpdateBtn: string;
+    artCancelEditBtn: string;
+    artUpdatedMsg: string;
+    artDeletedMsg: (title: string) => string;
+    publishedArticlesHeading: (count: number) => string;
+    noPublishedArticles: string;
+    editBtn: string;
+    deleteBtn: string;
+    artAuthorRoleLabel: string;
+    artRestoreBtn: string;
+    artRestoredMsg: (title: string) => string;
+    artImageLabel: string;
+    artImageUrlPlaceholder: string;
+    artUploadImageBtn: string;
+    artRemoveImageBtn: string;
+    artImagePresetsLabel: string;
+    artImageCaptionLabel: string;
+    artImageCaptionPlaceholder: string;
+    artNoImageHint: string;
+    artImageError: string;
+    artBodyRequiredMsg: string;
+    artMarginNotesLabel: string;
+    artMarginNotesPlaceholder: string;
+    richText: {
+      bold: string;
+      italic: string;
+      underline: string;
+      strike: string;
+      highlight: string;
+      heading: string;
+      list: string;
+      color: string;
+      clear: string;
+    };
   };
   footer: {
     tagline: string;
@@ -258,6 +349,9 @@ export interface TranslationBundle {
     actions: Record<RequestedAction, string>;
     statuses: Record<ReportStatus, string>;
     nomStatuses: Record<'pendent' | 'aprovat' | 'rebutjat', string>;
+    specialties: Record<SupportSpecialty, string>;
+    supportFocuses: Record<SupportFocus, string>;
+    modalities: Record<SupportModality, string>;
   };
   pillars: Array<{ index: string; title: string; description: string }>;
   helplines: Array<{ name: string; contact: string; detail: string }>;
@@ -266,8 +360,8 @@ export interface TranslationBundle {
 export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
   es: {
     htmlLang: 'es',
-    pageTitle: 'Abrazo Seguro — Seguridad de las mujeres en el mundo del tango',
-    brandName: 'Abrazo Seguro',
+    pageTitle: 'Safe Abrazos — Seguridad de las mujeres en el mundo del tango',
+    brandName: 'Safe Abrazos',
     nav: {
       news: 'Noticias y Artículos',
       map: 'Mapa de Espacios',
@@ -405,6 +499,57 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       selectMarkerPrompt:
         'Selecciona un marcador en el mapa para consultar las verificaciones de seguridad y reseñas de la comunidad.',
       approvedDirectoryTitle: 'Espacios con sello oficial aprobado por el Observatorio',
+      filterAll: 'Todos',
+      filterSpaces: 'Milongas y escuelas',
+      filterProfessionals: 'Profesionales de apoyo',
+      legendProfessional: 'Marcador verde azulado: profesional contrastado/a',
+      addProToggleOpen: 'Añadir profesional de apoyo',
+      addProToggleClose: 'Cerrar formulario profesional',
+      proFormTitleAdmin: 'Añadir profesional contrastado al mapa',
+      proFormTitleCommunity: 'Proponer profesional de apoyo a víctimas',
+      proFormSubtitleAdmin:
+        'Se publicará directamente en el mapa tras validar la dirección con Google Maps.',
+      proFormSubtitleCommunity:
+        'El equipo de moderación contrastará la colegiación y experiencia antes de publicarlo.',
+      proNameLabel: 'Nombre completo o centro *',
+      proNamePlaceholder: 'Ej. Dra. Laura Méndez · Centro Trauma y Vínculo',
+      proSpecialtyLabel: 'Especialidad *',
+      proFocusLabel: 'Área de apoyo *',
+      proModalityLabel: 'Modalidad *',
+      proCityLabel: 'Ciudad *',
+      proAddressLabel: 'Dirección de consulta o referencia *',
+      proAddressPlaceholder: 'Calle, número o zona',
+      proLocateBtn: 'Localizar en el mapa',
+      proLocatingBtn: 'Localizando...',
+      proLocatedOk: 'Ubicación verificada en Google Maps',
+      proLocateNotFound: 'No se encontró esa dirección en Google Maps. Añade calle y ciudad.',
+      proCollegiateLabel: 'Nº colegiación / acreditación *',
+      proCollegiatePlaceholder: 'Ej. COPC 24189 / ICAB 38910',
+      proLanguagesLabel: 'Idiomas de atención *',
+      proLanguagesPlaceholder: 'Ej. Español, Catalán, Inglés',
+      proPhoneLabel: 'Teléfono de contacto',
+      proEmailLabel: 'Correo profesional',
+      proWebLabel: 'Web o perfil contrastado',
+      proDescLabel: 'Enfoque de apoyo y experiencia (mín. 15 caracteres) *',
+      proDescPlaceholder:
+        'Describe la experiencia en atención a víctimas de agresiones físicas o psicológicas, trauma o asesoramiento...',
+      proErrMin: (min) => `Describe el enfoque profesional con al menos ${min} caracteres.`,
+      proErrLocation:
+        'Pulsa "Localizar en el mapa" o introduce una dirección válida para ubicarlo en Google Maps.',
+      proSuccessAdmin: 'Profesional contrastado añadido y publicado en el mapa.',
+      proSuccessCommunity: 'Propuesta enviada para contrastación y verificación comunitaria.',
+      proSubmitAdminBtn: 'Publicar profesional en el mapa',
+      proSubmitCommunityBtn: 'Enviar profesional a revisión',
+      infoProfessional: 'Profesional contrastado/a de apoyo',
+      selectedProfessionalVerified: 'Profesional contrastado/a · Apoyo a víctimas',
+      proDirectoryTitle: 'Profesionales contrastados de apoyo físico y psicológico',
+      proDirectorySubtitle:
+        'Psicología del trauma, asesoría jurídica y atención sanitaria verificada para acompañar a víctimas de agresiones.',
+      proModalityLabelCard: 'Modalidad:',
+      proFocusLabelCard: 'Atención:',
+      proCredentialLabelCard: 'Acreditación:',
+      proLanguagesLabelCard: 'Idiomas:',
+      proContactLabelCard: 'Contacto:',
     },
     protocols: {
       kicker: 'Estándar comunitario',
@@ -491,7 +636,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       tabMyReports: (c) => `Mis denuncias (${c})`,
       tabAdminReports: (c) => `Buzón de casos (${c})`,
       tabAdminSpaces: (c) => `Propuestas de espacios (${c})`,
-      tabAdminArticles: 'Publicar artículo',
+      tabAdminPros: (c) => `Profesionales (${c})`,
+      tabAdminArticles: 'Artículos',
       anonExplainerTitle: 'Las denuncias anónimas no se muestran públicamente',
       anonExplainerBody:
         'Si enviaste una denuncia en modo "100% Anónimo", se protege sin vincularla a ninguna cuenta. Si usaste el modo con seguimiento, inicia sesión para ver su estado.',
@@ -523,6 +669,48 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       nomApprovedMsg: (name) => `Espacio "${name}" aprobado y publicado en el directorio.`,
       nomRejectedMsg: (name) => `Propuesta "${name}" marcada como descartada.`,
       articlePublishedMsg: 'Artículo publicado en la portada.',
+      noProNominations: 'No hay propuestas de profesionales pendientes.',
+      proApprovedMsg: (name) => `Profesional "${name}" contrastado y publicado en el mapa.`,
+      proRejectedMsg: (name) => `Propuesta de "${name}" descartada.`,
+      publishedProsHeading: (c) => `Profesionales publicados en el mapa (${c})`,
+      deleteProBtn: 'Retirar del mapa',
+      proDeletedMsg: (name) => `"${name}" retirado del directorio.`,
+      editArticleTitle: 'Editar artículo publicado',
+      artUpdateBtn: 'Guardar cambios',
+      artCancelEditBtn: 'Cancelar edición',
+      artUpdatedMsg: 'Artículo actualizado correctamente.',
+      artDeletedMsg: (title) => `Artículo "${title}" eliminado.`,
+      publishedArticlesHeading: (c) => `Artículos publicados (${c})`,
+      noPublishedArticles:
+        'Todavía no hay artículos publicados.',
+      editBtn: 'Editar',
+      deleteBtn: 'Eliminar',
+      artAuthorRoleLabel: 'Rol o cargo',
+      artRestoreBtn: 'Restaurar original',
+      artRestoredMsg: (title) => `Se ha restaurado la versión original de "${title}".`,
+      artImageLabel: 'Imagen del artículo (opcional)',
+      artImageUrlPlaceholder: 'Pega una URL de imagen (https://...) o sube un archivo',
+      artUploadImageBtn: 'Subir imagen',
+      artRemoveImageBtn: 'Eliminar imagen',
+      artImagePresetsLabel: 'O elige una imagen editorial:',
+      artImageCaptionLabel: 'Pie de foto (opcional)',
+      artImageCaptionPlaceholder: 'Descripción breve de la imagen',
+      artNoImageHint: 'Sin imagen asignada',
+      artImageError: 'No se pudo procesar la imagen. Prueba con otra imagen o pega una URL.',
+      artBodyRequiredMsg: 'Escribe al menos un párrafo en el cuerpo del artículo.',
+      artMarginNotesLabel: 'Notas al margen y referencias (opcional)',
+      artMarginNotesPlaceholder: 'Una nota o referencia por línea (máx. 8)',
+      richText: {
+        bold: 'Negrita',
+        italic: 'Cursiva',
+        underline: 'Subrayado',
+        strike: 'Tachado',
+        highlight: 'Resaltar',
+        heading: 'Subtítulo',
+        list: 'Lista con viñetas',
+        color: 'Color de texto',
+        clear: 'Quitar formato',
+      },
     },
     footer: {
       tagline: 'Observatorio independiente para la seguridad de las mujeres en el tango · © 2026',
@@ -574,6 +762,24 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         aprovat: 'Aprobado',
         rebutjat: 'Descartado',
       },
+      specialties: {
+        'Psicologia del trauma': 'Psicología del trauma',
+        'Assessoria jurídica': 'Asesoría jurídica',
+        'Atenció mèdica i crisi': 'Atención médica y crisis',
+        'Treball social i acompanyament': 'Trabajo social y acompañamiento',
+        'Teràpia corporal i somàtica': 'Terapia corporal y somática',
+      },
+      supportFocuses: {
+        'Agressions físiques i psicològiques': 'Agresiones físicas y psicológicas',
+        'Agressions psicològiques i assetjament': 'Agresiones psicológicas y acoso',
+        'Agressions físiques i sexuals': 'Agresiones físicas y sexuales',
+        'Suport integral a víctimes': 'Apoyo integral a víctimas',
+      },
+      modalities: {
+        Presencial: 'Presencial',
+        Online: 'Online',
+        'Presencial i Online': 'Presencial y Online',
+      },
     },
     pillars: [
       {
@@ -622,8 +828,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
 
   ca: {
     htmlLang: 'ca',
-    pageTitle: 'Abraçada Segura — Seguretat de les dones al món del tango',
-    brandName: 'Abraçada Segura',
+    pageTitle: 'Safe Abrazos — Seguretat de les dones al món del tango',
+    brandName: 'Safe Abrazos',
     nav: {
       news: 'Notícies i Articles',
       map: "Mapa d'Espais",
@@ -762,6 +968,57 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       selectMarkerPrompt:
         'Selecciona un marcador al mapa per consultar les verificacions de seguretat i ressenyes de la comunitat.',
       approvedDirectoryTitle: "Espais amb segell oficial aprovat per l'Observatori",
+      filterAll: 'Tots',
+      filterSpaces: 'Milongues i escoles',
+      filterProfessionals: 'Professionals de suport',
+      legendProfessional: 'Marcador verd blavós: professional contrastat/da',
+      addProToggleOpen: 'Afegir professional de suport',
+      addProToggleClose: 'Tancar formulari professional',
+      proFormTitleAdmin: 'Afegir professional contrastat al mapa',
+      proFormTitleCommunity: 'Proposar professional de suport a víctimes',
+      proFormSubtitleAdmin:
+        "Es publicarà directament al mapa després de validar l'adreça amb Google Maps.",
+      proFormSubtitleCommunity:
+        "L'equip de moderació contrastarà la col·legiació i experiència abans de publicar-lo.",
+      proNameLabel: 'Nom complet o centre *',
+      proNamePlaceholder: 'Ex. Dra. Laura Méndez · Centre Trauma i Vincle',
+      proSpecialtyLabel: 'Especialitat *',
+      proFocusLabel: 'Àrea de suport *',
+      proModalityLabel: 'Modalitat *',
+      proCityLabel: 'Ciutat *',
+      proAddressLabel: 'Adreça de consulta o referència *',
+      proAddressPlaceholder: 'Carrer, número o zona',
+      proLocateBtn: 'Localitzar al mapa',
+      proLocatingBtn: 'Localitzant...',
+      proLocatedOk: 'Ubicació verificada a Google Maps',
+      proLocateNotFound: "No s'ha trobat aquesta adreça a Google Maps. Afegeix carrer i ciutat.",
+      proCollegiateLabel: 'Núm. col·legiació / acreditació *',
+      proCollegiatePlaceholder: 'Ex. COPC 24189 / ICAB 38910',
+      proLanguagesLabel: "Idiomes d'atenció *",
+      proLanguagesPlaceholder: 'Ex. Català, Castellà, Anglès',
+      proPhoneLabel: 'Telèfon de contacte',
+      proEmailLabel: 'Correu professional',
+      proWebLabel: 'Web o perfil contrastat',
+      proDescLabel: 'Enfocament de suport i experiència (mín. 15 caràcters) *',
+      proDescPlaceholder:
+        "Descriu l'experiència en atenció a víctimes d'agressions físiques o psicològiques, trauma o assessorament...",
+      proErrMin: (min) => `Descriu l'enfocament professional amb almenys ${min} caràcters.`,
+      proErrLocation:
+        'Prem "Localitzar al mapa" o introdueix una adreça vàlida per ubicar-lo a Google Maps.',
+      proSuccessAdmin: 'Professional contrastat afegit i publicat al mapa.',
+      proSuccessCommunity: 'Proposta enviada per a contrastació i verificació comunitària.',
+      proSubmitAdminBtn: 'Publicar professional al mapa',
+      proSubmitCommunityBtn: 'Enviar professional a revisió',
+      infoProfessional: 'Professional contrastat/da de suport',
+      selectedProfessionalVerified: 'Professional contrastat/da · Suport a víctimes',
+      proDirectoryTitle: 'Professionals contrastats de suport físic i psicològic',
+      proDirectorySubtitle:
+        "Psicologia del trauma, assessoria jurídica i atenció sanitària verificada per acompanyar víctimes d'agressions.",
+      proModalityLabelCard: 'Modalitat:',
+      proFocusLabelCard: 'Atenció:',
+      proCredentialLabelCard: 'Acreditació:',
+      proLanguagesLabelCard: 'Idiomes:',
+      proContactLabelCard: 'Contacte:',
     },
     protocols: {
       kicker: 'Estàndard comunitari',
@@ -847,7 +1104,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       tabMyReports: (c) => `Les meves denúncies (${c})`,
       tabAdminReports: (c) => `Bústia de casos (${c})`,
       tabAdminSpaces: (c) => `Propostes d'espais (${c})`,
-      tabAdminArticles: 'Publicar article',
+      tabAdminPros: (c) => `Professionals (${c})`,
+      tabAdminArticles: 'Articles',
       anonExplainerTitle: 'Les denúncies anònimes no es mostren públicament',
       anonExplainerBody:
         'Si vas enviar una denúncia en mode "100% Anònim", es protegeix sense vincular-la a cap compte. Si vas fer servir el mode amb seguiment, inicia sessió per veure’n l’estat.',
@@ -879,6 +1137,48 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       nomApprovedMsg: (name) => `Espai "${name}" aprovat i publicat al directori.`,
       nomRejectedMsg: (name) => `Proposta "${name}" marcada com a descartada.`,
       articlePublishedMsg: 'Article publicat a la portada.',
+      noProNominations: 'No hi ha propostes de professionals pendents.',
+      proApprovedMsg: (name) => `Professional "${name}" contrastat i publicat al mapa.`,
+      proRejectedMsg: (name) => `Proposta de "${name}" descartada.`,
+      publishedProsHeading: (c) => `Professionals publicats al mapa (${c})`,
+      deleteProBtn: 'Retirar del mapa',
+      proDeletedMsg: (name) => `"${name}" retirat del directori.`,
+      editArticleTitle: 'Editar article publicat',
+      artUpdateBtn: 'Desar canvis',
+      artCancelEditBtn: 'Cancel·lar edició',
+      artUpdatedMsg: 'Article actualitzat correctament.',
+      artDeletedMsg: (title) => `Article "${title}" eliminat.`,
+      publishedArticlesHeading: (c) => `Articles publicats (${c})`,
+      noPublishedArticles:
+        'Encara no hi ha articles publicats.',
+      editBtn: 'Editar',
+      deleteBtn: 'Eliminar',
+      artAuthorRoleLabel: 'Rol o càrrec',
+      artRestoreBtn: 'Restaurar original',
+      artRestoredMsg: (title) => `S'ha restaurat la versió original de "${title}".`,
+      artImageLabel: "Imatge de l'article (opcional)",
+      artImageUrlPlaceholder: "Enganxa una URL d'imatge (https://...) o puja un arxiu",
+      artUploadImageBtn: 'Pujar imatge',
+      artRemoveImageBtn: 'Eliminar imatge',
+      artImagePresetsLabel: 'O tria una imatge editorial:',
+      artImageCaptionLabel: 'Peu de foto (opcional)',
+      artImageCaptionPlaceholder: 'Descripció breu de la imatge',
+      artNoImageHint: 'Sense imatge assignada',
+      artImageError: "No s'ha pogut processar la imatge. Prova amb una altra imatge o enganxa una URL.",
+      artBodyRequiredMsg: "Escriu almenys un paràgraf al cos de l'article.",
+      artMarginNotesLabel: 'Notes al marge i referències (opcional)',
+      artMarginNotesPlaceholder: 'Una nota o referència per línia (màx. 8)',
+      richText: {
+        bold: 'Negreta',
+        italic: 'Cursiva',
+        underline: 'Subratllat',
+        strike: 'Ratllat',
+        highlight: 'Ressaltar',
+        heading: 'Subtítol',
+        list: 'Llista amb pics',
+        color: 'Color de text',
+        clear: 'Treure format',
+      },
     },
     footer: {
       tagline: 'Observatori independent per a la seguretat de les dones al tango · © 2026',
@@ -930,6 +1230,24 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         aprovat: 'Aprovat',
         rebutjat: 'Descartat',
       },
+      specialties: {
+        'Psicologia del trauma': 'Psicologia del trauma',
+        'Assessoria jurídica': 'Assessoria jurídica',
+        'Atenció mèdica i crisi': 'Atenció mèdica i crisi',
+        'Treball social i acompanyament': 'Treball social i acompanyament',
+        'Teràpia corporal i somàtica': 'Teràpia corporal i somàtica',
+      },
+      supportFocuses: {
+        'Agressions físiques i psicològiques': 'Agressions físiques i psicològiques',
+        'Agressions psicològiques i assetjament': 'Agressions psicològiques i assetjament',
+        'Agressions físiques i sexuals': 'Agressions físiques i sexuals',
+        'Suport integral a víctimes': 'Suport integral a víctimes',
+      },
+      modalities: {
+        Presencial: 'Presencial',
+        Online: 'En línia',
+        'Presencial i Online': 'Presencial i en línia',
+      },
     },
     pillars: [
       {
@@ -978,8 +1296,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
 
   en: {
     htmlLang: 'en',
-    pageTitle: 'Safe Embrace — Women’s Safety in the Tango World',
-    brandName: 'Safe Embrace',
+    pageTitle: 'Safe Abrazos — Women’s Safety in the Tango World',
+    brandName: 'Safe Abrazos',
     nav: {
       news: 'News & Articles',
       map: 'Safe Spaces Map',
@@ -1118,6 +1436,57 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       selectMarkerPrompt:
         'Select a map marker to view community safety verifications and reviews.',
       approvedDirectoryTitle: 'Spaces with official Observatory approval seal',
+      filterAll: 'All',
+      filterSpaces: 'Milongas & schools',
+      filterProfessionals: 'Support professionals',
+      legendProfessional: 'Teal marker: vetted support professional',
+      addProToggleOpen: 'Add support professional',
+      addProToggleClose: 'Close professional form',
+      proFormTitleAdmin: 'Add vetted professional to the map',
+      proFormTitleCommunity: 'Nominate a victim support professional',
+      proFormSubtitleAdmin:
+        'Published directly to the map once the address is validated with Google Maps.',
+      proFormSubtitleCommunity:
+        'Our moderation team will verify credentials and background before publishing.',
+      proNameLabel: 'Full name or center *',
+      proNamePlaceholder: 'e.g. Dr. Laura Méndez · Trauma & Care Center',
+      proSpecialtyLabel: 'Specialty *',
+      proFocusLabel: 'Support focus *',
+      proModalityLabel: 'Modality *',
+      proCityLabel: 'City *',
+      proAddressLabel: 'Clinic or reference address *',
+      proAddressPlaceholder: 'Street, number, or district',
+      proLocateBtn: 'Locate on map',
+      proLocatingBtn: 'Locating...',
+      proLocatedOk: 'Location verified on Google Maps',
+      proLocateNotFound: 'Address not found on Google Maps. Include street and city.',
+      proCollegiateLabel: 'License / accreditation no. *',
+      proCollegiatePlaceholder: 'e.g. License #24189 / Bar #38910',
+      proLanguagesLabel: 'Languages spoken *',
+      proLanguagesPlaceholder: 'e.g. English, Spanish, Catalan',
+      proPhoneLabel: 'Contact phone',
+      proEmailLabel: 'Professional email',
+      proWebLabel: 'Verified website or profile',
+      proDescLabel: 'Support approach & experience (min. 15 characters) *',
+      proDescPlaceholder:
+        'Describe experience supporting survivors of physical or psychological assault, trauma care, or legal counsel...',
+      proErrMin: (min) => `Describe the professional approach with at least ${min} characters.`,
+      proErrLocation:
+        'Click "Locate on map" or enter a valid address to pin on Google Maps.',
+      proSuccessAdmin: 'Vetted professional added and published to the map.',
+      proSuccessCommunity: 'Nomination submitted for credential verification.',
+      proSubmitAdminBtn: 'Publish professional to map',
+      proSubmitCommunityBtn: 'Submit professional for review',
+      infoProfessional: 'Vetted support professional',
+      selectedProfessionalVerified: 'Vetted professional · Survivor support',
+      proDirectoryTitle: 'Vetted physical and psychological support professionals',
+      proDirectorySubtitle:
+        'Trauma psychology, legal counsel, and verified crisis care supporting assault survivors.',
+      proModalityLabelCard: 'Modality:',
+      proFocusLabelCard: 'Support:',
+      proCredentialLabelCard: 'Credential:',
+      proLanguagesLabelCard: 'Languages:',
+      proContactLabelCard: 'Contact:',
     },
     protocols: {
       kicker: 'Community standard',
@@ -1202,7 +1571,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       tabMyReports: (c) => `My reports (${c})`,
       tabAdminReports: (c) => `Case inbox (${c})`,
       tabAdminSpaces: (c) => `Space nominations (${c})`,
-      tabAdminArticles: 'Publish article',
+      tabAdminPros: (c) => `Professionals (${c})`,
+      tabAdminArticles: 'Articles',
       anonExplainerTitle: 'Anonymous reports are never publicly listed',
       anonExplainerBody:
         'If you submitted in "100% Anonymous" mode, your report is protected without linking any account. If you used tracked mode, sign in to view updates.',
@@ -1234,6 +1604,48 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       nomApprovedMsg: (name) => `Venue "${name}" approved and published to the directory.`,
       nomRejectedMsg: (name) => `Nomination "${name}" marked as discarded.`,
       articlePublishedMsg: 'Article published to the front page.',
+      noProNominations: 'No pending professional nominations.',
+      proApprovedMsg: (name) => `Professional "${name}" verified and published to the map.`,
+      proRejectedMsg: (name) => `Nomination for "${name}" discarded.`,
+      publishedProsHeading: (c) => `Professionals on the map (${c})`,
+      deleteProBtn: 'Remove from map',
+      proDeletedMsg: (name) => `"${name}" removed from directory.`,
+      editArticleTitle: 'Edit published article',
+      artUpdateBtn: 'Save changes',
+      artCancelEditBtn: 'Cancel editing',
+      artUpdatedMsg: 'Article updated successfully.',
+      artDeletedMsg: (title) => `Article "${title}" deleted.`,
+      publishedArticlesHeading: (c) => `Published articles (${c})`,
+      noPublishedArticles:
+        'No published articles yet.',
+      editBtn: 'Edit',
+      deleteBtn: 'Delete',
+      artAuthorRoleLabel: 'Role or title',
+      artRestoreBtn: 'Restore original',
+      artRestoredMsg: (title) => `Original version of "${title}" restored.`,
+      artImageLabel: 'Article image (optional)',
+      artImageUrlPlaceholder: 'Paste an image URL (https://...) or upload a file',
+      artUploadImageBtn: 'Upload image',
+      artRemoveImageBtn: 'Remove image',
+      artImagePresetsLabel: 'Or choose an editorial image:',
+      artImageCaptionLabel: 'Image caption (optional)',
+      artImageCaptionPlaceholder: 'Short image description',
+      artNoImageHint: 'No image assigned',
+      artImageError: 'Could not process the image. Try a smaller file or paste an image URL.',
+      artBodyRequiredMsg: 'Please write at least one paragraph in the article body.',
+      artMarginNotesLabel: 'Margin notes & references (optional)',
+      artMarginNotesPlaceholder: 'One note or reference per line (max 8)',
+      richText: {
+        bold: 'Bold',
+        italic: 'Italic',
+        underline: 'Underline',
+        strike: 'Strikethrough',
+        highlight: 'Highlight',
+        heading: 'Subheading',
+        list: 'Bullet list',
+        color: 'Text color',
+        clear: 'Clear formatting',
+      },
     },
     footer: {
       tagline: 'Independent observatory for women’s safety in tango · © 2026',
@@ -1285,6 +1697,24 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         aprovat: 'Approved',
         rebutjat: 'Discarded',
       },
+      specialties: {
+        'Psicologia del trauma': 'Trauma psychology',
+        'Assessoria jurídica': 'Legal counsel',
+        'Atenció mèdica i crisi': 'Medical & crisis care',
+        'Treball social i acompanyament': 'Social work & advocacy',
+        'Teràpia corporal i somàtica': 'Somatic & body therapy',
+      },
+      supportFocuses: {
+        'Agressions físiques i psicològiques': 'Physical & psychological assault',
+        'Agressions psicològiques i assetjament': 'Psychological abuse & harassment',
+        'Agressions físiques i sexuals': 'Physical & sexual assault',
+        'Suport integral a víctimes': 'Comprehensive survivor support',
+      },
+      modalities: {
+        Presencial: 'In-person',
+        Online: 'Online',
+        'Presencial i Online': 'In-person & Online',
+      },
     },
     pillars: [
       {
@@ -1333,8 +1763,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
 
   fr: {
     htmlLang: 'fr',
-    pageTitle: 'Étreinte Sûre — Sécurité des femmes dans le monde du tango',
-    brandName: 'Étreinte Sûre',
+    pageTitle: 'Safe Abrazos — Sécurité des femmes dans le monde du tango',
+    brandName: 'Safe Abrazos',
     nav: {
       news: 'Actualités et Articles',
       map: 'Carte des Lieux',
@@ -1470,6 +1900,57 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       selectMarkerPrompt:
         'Sélectionnez un marqueur sur la carte pour consulter les vérifications et avis.',
       approvedDirectoryTitle: "Lieux labellisés officiellement par l'Observatoire",
+      filterAll: 'Tous',
+      filterSpaces: 'Milongas et écoles',
+      filterProfessionals: 'Professionnel·le·s de soutien',
+      legendProfessional: 'Marqueur bleu-vert : professionnel·le vérifié·e',
+      addProToggleOpen: 'Ajouter un·e professionnel·le',
+      addProToggleClose: 'Fermer le formulaire',
+      proFormTitleAdmin: 'Ajouter un·e professionnel·le vérifié·e sur la carte',
+      proFormTitleCommunity: 'Proposer un·e professionnel·le de soutien aux victimes',
+      proFormSubtitleAdmin:
+        'Publication directe sur la carte après validation de l’adresse via Google Maps.',
+      proFormSubtitleCommunity:
+        'La modération vérifiera les accréditations et références avant publication.',
+      proNameLabel: 'Nom complet ou centre *',
+      proNamePlaceholder: 'Ex. Dre Laura Méndez · Centre Trauma & Soin',
+      proSpecialtyLabel: 'Spécialité *',
+      proFocusLabel: "Domaine d'accompagnement *",
+      proModalityLabel: 'Modalité *',
+      proCityLabel: 'Ville *',
+      proAddressLabel: 'Adresse du cabinet ou repère *',
+      proAddressPlaceholder: 'Rue, numéro ou quartier',
+      proLocateBtn: 'Localiser sur la carte',
+      proLocatingBtn: 'Localisation...',
+      proLocatedOk: 'Position vérifiée sur Google Maps',
+      proLocateNotFound: 'Adresse introuvable sur Google Maps. Précisez rue et ville.',
+      proCollegiateLabel: "N° d'ordre / accréditation *",
+      proCollegiatePlaceholder: 'Ex. RPPS / Barreau 38910',
+      proLanguagesLabel: 'Langues parlées *',
+      proLanguagesPlaceholder: 'Ex. Français, Espagnol, Anglais',
+      proPhoneLabel: 'Téléphone de contact',
+      proEmailLabel: 'E-mail professionnel',
+      proWebLabel: 'Site ou profil vérifié',
+      proDescLabel: 'Approche et expérience (min. 15 caractères) *',
+      proDescPlaceholder:
+        'Décrivez l’expérience auprès des victimes d’agressions physiques ou psychologiques, trauma ou conseil...',
+      proErrMin: (min) => `Décrivez l’approche professionnelle avec au moins ${min} caractères.`,
+      proErrLocation:
+        'Cliquez sur « Localiser sur la carte » ou indiquez une adresse valide.',
+      proSuccessAdmin: 'Professionnel·le vérifié·e ajouté·e et publié·e sur la carte.',
+      proSuccessCommunity: 'Proposition envoyée pour vérification des références.',
+      proSubmitAdminBtn: 'Publier sur la carte',
+      proSubmitCommunityBtn: 'Soumettre pour vérification',
+      infoProfessional: 'Professionnel·le de soutien vérifié·e',
+      selectedProfessionalVerified: 'Professionnel·le vérifié·e · Soutien aux victimes',
+      proDirectoryTitle: 'Réseau vérifié de soutien physique et psychologique',
+      proDirectorySubtitle:
+        'Psychologie du trauma, conseil juridique et soins de crise vérifiés pour accompagner les victimes.',
+      proModalityLabelCard: 'Modalité :',
+      proFocusLabelCard: 'Accompagnement :',
+      proCredentialLabelCard: 'Accréditation :',
+      proLanguagesLabelCard: 'Langues :',
+      proContactLabelCard: 'Contact :',
     },
     protocols: {
       kicker: 'Standard communautaire',
@@ -1553,7 +2034,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       tabMyReports: (c) => `Mes signalements (${c})`,
       tabAdminReports: (c) => `Dossiers reçus (${c})`,
       tabAdminSpaces: (c) => `Lieux proposés (${c})`,
-      tabAdminArticles: 'Publier un article',
+      tabAdminPros: (c) => `Professionnel·le·s (${c})`,
+      tabAdminArticles: 'Articles',
       anonExplainerTitle: 'Les signalements anonymes ne sont jamais publics',
       anonExplainerBody:
         'En mode « 100% Anonyme », aucun compte n’est associé. Si vous avez choisi le mode avec suivi, connectez-vous pour voir les mises à jour.',
@@ -1585,6 +2067,48 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       nomApprovedMsg: (name) => `Lieu « ${name} » approuvé et publié.`,
       nomRejectedMsg: (name) => `Proposition « ${name} » écartée.`,
       articlePublishedMsg: 'Article publié à la une.',
+      noProNominations: 'Aucune proposition de professionnel·le en attente.',
+      proApprovedMsg: (name) => `« ${name} » vérifié·e et publié·e sur la carte.`,
+      proRejectedMsg: (name) => `Proposition pour « ${name} » écartée.`,
+      publishedProsHeading: (c) => `Professionnel·le·s publié·e·s (${c})`,
+      deleteProBtn: 'Retirer de la carte',
+      proDeletedMsg: (name) => `« ${name} » retiré·e du répertoire.`,
+      editArticleTitle: 'Modifier l’article publié',
+      artUpdateBtn: 'Enregistrer les modifications',
+      artCancelEditBtn: 'Annuler la modification',
+      artUpdatedMsg: 'Article mis à jour avec succès.',
+      artDeletedMsg: (title) => `Article « ${title} » supprimé.`,
+      publishedArticlesHeading: (c) => `Articles publiés (${c})`,
+      noPublishedArticles:
+        'Aucun article publié pour le moment.',
+      editBtn: 'Modifier',
+      deleteBtn: 'Supprimer',
+      artAuthorRoleLabel: 'Rôle ou fonction',
+      artRestoreBtn: 'Restaurer l’original',
+      artRestoredMsg: (title) => `Version originale de « ${title} » restaurée.`,
+      artImageLabel: "Image de l'article (facultatif)",
+      artImageUrlPlaceholder: "Collez une URL d'image (https://...) ou importez un fichier",
+      artUploadImageBtn: 'Importer une image',
+      artRemoveImageBtn: "Supprimer l'image",
+      artImagePresetsLabel: 'Ou choisissez une image éditoriale :',
+      artImageCaptionLabel: 'Légende (facultatif)',
+      artImageCaptionPlaceholder: "Brève description de l'image",
+      artNoImageHint: 'Aucune image assignée',
+      artImageError: "Impossible de traiter l'image. Essayez un autre fichier ou une URL.",
+      artBodyRequiredMsg: "Veuillez rédiger au moins un paragraphe dans le corps de l'article.",
+      artMarginNotesLabel: 'Notes en marge et références (facultatif)',
+      artMarginNotesPlaceholder: 'Une note ou référence par ligne (max. 8)',
+      richText: {
+        bold: 'Gras',
+        italic: 'Italique',
+        underline: 'Souligné',
+        strike: 'Barré',
+        highlight: 'Surligner',
+        heading: 'Sous-titre',
+        list: 'Liste à puces',
+        color: 'Couleur du texte',
+        clear: 'Effacer le format',
+      },
     },
     footer: {
       tagline: 'Observatoire indépendant pour la sécurité des femmes dans le tango · © 2026',
@@ -1636,6 +2160,24 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         aprovat: 'Approuvé',
         rebutjat: 'Écarté',
       },
+      specialties: {
+        'Psicologia del trauma': 'Psychologie du trauma',
+        'Assessoria jurídica': 'Conseil juridique',
+        'Atenció mèdica i crisi': 'Soins médicaux et crise',
+        'Treball social i acompanyament': 'Travail social et accompagnement',
+        'Teràpia corporal i somàtica': 'Thérapie corporelle et somatique',
+      },
+      supportFocuses: {
+        'Agressions físiques i psicològiques': 'Agressions physiques et psychologiques',
+        'Agressions psicològiques i assetjament': 'Violences psychologiques et harcèlement',
+        'Agressions físiques i sexuals': 'Agressions physiques et sexuelles',
+        'Suport integral a víctimes': 'Soutien global aux victimes',
+      },
+      modalities: {
+        Presencial: 'Présentiel',
+        Online: 'En ligne',
+        'Presencial i Online': 'Présentiel et en ligne',
+      },
     },
     pillars: [
       {
@@ -1684,8 +2226,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
 
   de: {
     htmlLang: 'de',
-    pageTitle: 'Sichere Umarmung — Sicherheit für Frauen in der Tangowelt',
-    brandName: 'Sichere Umarmung',
+    pageTitle: 'Safe Abrazos — Sicherheit für Frauen in der Tangowelt',
+    brandName: 'Safe Abrazos',
     nav: {
       news: 'Artikel & News',
       map: 'Karte sicherer Orte',
@@ -1823,6 +2365,57 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       selectMarkerPrompt:
         'Wählen Sie eine Markierung auf der Karte aus, um Bewertungen anzuzeigen.',
       approvedDirectoryTitle: 'Offiziell vom Observatorium bestätigte Orte',
+      filterAll: 'Alle',
+      filterSpaces: 'Milongas & Schulen',
+      filterProfessionals: 'Fachkräfte für Hilfe',
+      legendProfessional: 'Petrol-Markierung: geprüfte Fachkraft',
+      addProToggleOpen: 'Fachkraft hinzufügen',
+      addProToggleClose: 'Formular schließen',
+      proFormTitleAdmin: 'Geprüfte Fachkraft zur Karte hinzufügen',
+      proFormTitleCommunity: 'Fachkraft für Betroffenenhilfe vorschlagen',
+      proFormSubtitleAdmin:
+        'Wird nach Adressprüfung über Google Maps direkt auf der Karte veröffentlicht.',
+      proFormSubtitleCommunity:
+        'Unser Team prüft Qualifikation und Zulassung vor der Veröffentlichung.',
+      proNameLabel: 'Vollständiger Name oder Zentrum *',
+      proNamePlaceholder: 'z. B. Dr. Laura Méndez · Traumazentrum',
+      proSpecialtyLabel: 'Fachgebiet *',
+      proFocusLabel: 'Hilfeschwerpunkt *',
+      proModalityLabel: 'Format *',
+      proCityLabel: 'Stadt *',
+      proAddressLabel: 'Praxis- oder Referenzadresse *',
+      proAddressPlaceholder: 'Straße, Hausnummer oder Bezirk',
+      proLocateBtn: 'Auf Karte finden',
+      proLocatingBtn: 'Suche läuft...',
+      proLocatedOk: 'Standort über Google Maps bestätigt',
+      proLocateNotFound: 'Adresse auf Google Maps nicht gefunden. Bitte Straße und Stadt angeben.',
+      proCollegiateLabel: 'Kammer- / Zulassungsnummer *',
+      proCollegiatePlaceholder: 'z. B. Approbation / Kammer-Nr.',
+      proLanguagesLabel: 'Beratungssprachen *',
+      proLanguagesPlaceholder: 'z. B. Deutsch, Spanisch, Englisch',
+      proPhoneLabel: 'Telefon',
+      proEmailLabel: 'Berufliche E-Mail',
+      proWebLabel: 'Geprüfte Website oder Profil',
+      proDescLabel: 'Unterstützungsansatz & Erfahrung (mind. 15 Zeichen) *',
+      proDescPlaceholder:
+        'Beschreiben Sie die Erfahrung in der Unterstützung bei physischen oder psychischen Übergriffen...',
+      proErrMin: (min) => `Bitte beschreiben Sie den Ansatz mit mindestens ${min} Zeichen.`,
+      proErrLocation:
+        'Klicken Sie auf „Auf Karte finden“ oder geben Sie eine gültige Adresse ein.',
+      proSuccessAdmin: 'Geprüfte Fachkraft hinzugefügt und auf der Karte veröffentlicht.',
+      proSuccessCommunity: 'Vorschlag zur Prüfung der Qualifikation eingereicht.',
+      proSubmitAdminBtn: 'Auf Karte veröffentlichen',
+      proSubmitCommunityBtn: 'Zur Prüfung einreichen',
+      infoProfessional: 'Geprüfte Fachkraft für Hilfe',
+      selectedProfessionalVerified: 'Geprüfte Fachkraft · Hilfe für Betroffene',
+      proDirectoryTitle: 'Geprüfte Fachkräfte für physische und psychische Hilfe',
+      proDirectorySubtitle:
+        'Traumapsychologie, Rechtsberatung und medizinische Krisenhilfe für Betroffene von Übergriffen.',
+      proModalityLabelCard: 'Format:',
+      proFocusLabelCard: 'Schwerpunkt:',
+      proCredentialLabelCard: 'Zulassung:',
+      proLanguagesLabelCard: 'Sprachen:',
+      proContactLabelCard: 'Kontakt:',
     },
     protocols: {
       kicker: 'Community-Standard',
@@ -1906,7 +2499,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       tabMyReports: (c) => `Meine Meldungen (${c})`,
       tabAdminReports: (c) => `Eingangsfälle (${c})`,
       tabAdminSpaces: (c) => `Ortsvorschläge (${c})`,
-      tabAdminArticles: 'Artikel veröffentlichen',
+      tabAdminPros: (c) => `Fachkräfte (${c})`,
+      tabAdminArticles: 'Artikel',
       anonExplainerTitle: 'Anonyme Meldungen sind niemals öffentlich',
       anonExplainerBody:
         'Im Modus „100% Anonym“ wird kein Konto verknüpft. Wenn Sie die Nachverfolgung gewählt haben, melden Sie sich für Updates an.',
@@ -1938,6 +2532,48 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       nomApprovedMsg: (name) => `Ort „${name}“ freigegeben und veröffentlicht.`,
       nomRejectedMsg: (name) => `Vorschlag „${name}“ verworfen.`,
       articlePublishedMsg: 'Artikel auf der Startseite veröffentlicht.',
+      noProNominations: 'Keine offenen Fachkraft-Vorschläge.',
+      proApprovedMsg: (name) => `„${name}“ geprüft und auf der Karte veröffentlicht.`,
+      proRejectedMsg: (name) => `Vorschlag für „${name}“ verworfen.`,
+      publishedProsHeading: (c) => `Veröffentlichte Fachkräfte (${c})`,
+      deleteProBtn: 'Von Karte entfernen',
+      proDeletedMsg: (name) => `„${name}“ aus dem Verzeichnis entfernt.`,
+      editArticleTitle: 'Veröffentlichten Artikel bearbeiten',
+      artUpdateBtn: 'Änderungen speichern',
+      artCancelEditBtn: 'Bearbeitung abbrechen',
+      artUpdatedMsg: 'Artikel erfolgreich aktualisiert.',
+      artDeletedMsg: (title) => `Artikel „${title}“ gelöscht.`,
+      publishedArticlesHeading: (c) => `Veröffentlichte Artikel (${c})`,
+      noPublishedArticles:
+        'Noch keine veröffentlichten Artikel vorhanden.',
+      editBtn: 'Bearbeiten',
+      deleteBtn: 'Löschen',
+      artAuthorRoleLabel: 'Rolle oder Funktion',
+      artRestoreBtn: 'Original wiederherstellen',
+      artRestoredMsg: (title) => `Originalversion von „${title}“ wiederhergestellt.`,
+      artImageLabel: 'Artikelbild (optional)',
+      artImageUrlPlaceholder: 'Bild-URL einfügen (https://...) oder Datei hochladen',
+      artUploadImageBtn: 'Bild hochladen',
+      artRemoveImageBtn: 'Bild entfernen',
+      artImagePresetsLabel: 'Oder ein Redaktionsbild wählen:',
+      artImageCaptionLabel: 'Bildunterschrift (optional)',
+      artImageCaptionPlaceholder: 'Kurze Bildbeschreibung',
+      artNoImageHint: 'Kein Bild zugewiesen',
+      artImageError: 'Bild konnte nicht verarbeitet werden. Bitte kleinere Datei oder Bild-URL verwenden.',
+      artBodyRequiredMsg: 'Bitte schreiben Sie mindestens einen Absatz im Artikeltext.',
+      artMarginNotesLabel: 'Randnotizen & Quellen (optional)',
+      artMarginNotesPlaceholder: 'Eine Notiz oder Quelle pro Zeile (max. 8)',
+      richText: {
+        bold: 'Fett',
+        italic: 'Kursiv',
+        underline: 'Unterstrichen',
+        strike: 'Durchgestrichen',
+        highlight: 'Hervorheben',
+        heading: 'Unterüberschrift',
+        list: 'Aufzählungsliste',
+        color: 'Textfarbe',
+        clear: 'Formatierung löschen',
+      },
     },
     footer: {
       tagline: 'Unabhängiges Observatorium für Frauensicherheit im Tango · © 2026',
@@ -1988,6 +2624,24 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         pendent: 'Ausstehend',
         aprovat: 'Freigegeben',
         rebutjat: 'Abgelehnt',
+      },
+      specialties: {
+        'Psicologia del trauma': 'Traumapsychologie',
+        'Assessoria jurídica': 'Rechtsberatung',
+        'Atenció mèdica i crisi': 'Medizinische Krisenhilfe',
+        'Treball social i acompanyament': 'Sozialarbeit & Begleitung',
+        'Teràpia corporal i somàtica': 'Körper- & Somatiktherapie',
+      },
+      supportFocuses: {
+        'Agressions físiques i psicològiques': 'Physische & psychische Übergriffe',
+        'Agressions psicològiques i assetjament': 'Psychische Gewalt & Belästigung',
+        'Agressions físiques i sexuals': 'Physische & sexualisierte Gewalt',
+        'Suport integral a víctimes': 'Ganzheitliche Betroffenenhilfe',
+      },
+      modalities: {
+        Presencial: 'Vor Ort',
+        Online: 'Online',
+        'Presencial i Online': 'Vor Ort & Online',
       },
     },
     pillars: [

@@ -12,7 +12,7 @@
         "authorRole": { "type": "string", "minLength": 2, "maxLength": 120 },
         "publishedDate": { "type": "string", "minLength": 4, "maxLength": 40 },
         "readMinutes": { "type": "number" },
-        "imageUrl": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 250000 },
         "imageCaption": { "type": "string", "maxLength": 240 },
         "pullQuote": { "type": "string", "maxLength": 400 },
         "bodyParagraphs": { "type": "array" },
@@ -193,6 +193,99 @@
         "createdAt", "updatedAt"
       ]
     },
+    "SupportProfessional": {
+      "title": "SupportProfessional",
+      "description": "Professional o centre contrastat d'atenció a víctimes d'agressions físiques i psicològiques.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "Psicologia del trauma",
+            "Assessoria jurídica",
+            "Atenció mèdica i crisi",
+            "Treball social i acompanyament",
+            "Teràpia corporal i somàtica"
+          ]
+        },
+        "supportFocus": {
+          "type": "string",
+          "enum": [
+            "Agressions físiques i psicològiques",
+            "Agressions psicològiques i assetjament",
+            "Agressions físiques i sexuals",
+            "Suport integral a víctimes"
+          ]
+        },
+        "modality": { "type": "string", "enum": ["Presencial", "Online", "Presencial i Online"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "placeId": { "type": "string", "maxLength": 140 },
+        "collegiateNumber": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "languages": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "websiteUrl": { "type": "string", "maxLength": 250 },
+        "description": { "type": "string", "minLength": 15, "maxLength": 800 },
+        "verifiedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "specialty", "supportFocus", "modality", "city", "address",
+        "placeId", "collegiateNumber", "languages", "contactPhone",
+        "contactEmail", "websiteUrl", "description", "verifiedBy",
+        "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "ProfessionalNomination": {
+      "title": "ProfessionalNomination",
+      "description": "Proposta comunitària d'un professional o servei d'atenció a víctimes pendent de contrastació.",
+      "type": "object",
+      "properties": {
+        "nomineeUid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "Psicologia del trauma",
+            "Assessoria jurídica",
+            "Atenció mèdica i crisi",
+            "Treball social i acompanyament",
+            "Teràpia corporal i somàtica"
+          ]
+        },
+        "supportFocus": {
+          "type": "string",
+          "enum": [
+            "Agressions físiques i psicològiques",
+            "Agressions psicològiques i assetjament",
+            "Agressions físiques i sexuals",
+            "Suport integral a víctimes"
+          ]
+        },
+        "modality": { "type": "string", "enum": ["Presencial", "Online", "Presencial i Online"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "placeId": { "type": "string", "maxLength": 140 },
+        "collegiateNumber": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "languages": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "websiteUrl": { "type": "string", "maxLength": 250 },
+        "whyVerified": { "type": "string", "minLength": 15, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pendent", "aprovat", "rebutjat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nomineeUid", "name", "specialty", "supportFocus", "modality", "city",
+        "address", "placeId", "collegiateNumber", "languages", "contactPhone",
+        "contactEmail", "websiteUrl", "whyVerified", "status", "createdAt", "updatedAt"
+      ]
+    },
     "AdminMarker": {
       "title": "AdminMarker",
       "description": "Document marcador de rol d'administració verificat.",
@@ -228,6 +321,14 @@
     "/space_nominations/{nominationId}": {
       "schema": { "$ref": "#/entities/SpaceNomination" },
       "description": "Propostes comunitàries d'espais segurs pendents de revisió."
+    },
+    "/support_professionals/{profId}": {
+      "schema": { "$ref": "#/entities/SupportProfessional" },
+      "description": "Directori públic de professionals contrastats d'atenció a víctimes d'agressions físiques i psicològiques."
+    },
+    "/professional_nominations/{nominationId}": {
+      "schema": { "$ref": "#/entities/ProfessionalNomination" },
+      "description": "Propostes comunitàries de professionals pendents de contrastació."
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminMarker" },

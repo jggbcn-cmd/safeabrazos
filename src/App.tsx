@@ -8,12 +8,20 @@ import {
   type LanguageCode,
 } from './i18n/translations';
 import { getLocalizedSeedArticles } from './i18n/articlesI18n';
+import {
+  applyTranslationFields,
+  getCachedArticleTranslation,
+  translateArticlesBatch,
+  type TranslatedArticleFields,
+} from './services/articleTranslation';
 import type {
   Article,
+  ProfessionalNomination,
   SafeSpace,
   SafetyReport,
   SpaceNomination,
   SpaceReview,
+  SupportProfessional,
 } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
@@ -48,14 +56,25 @@ function AppContent() {
 
   const [dbArticles, setDbArticles] = useState<Article[]>([]);
   const [communitySpaces, setCommunitySpaces] = useState<SafeSpace[]>([]);
+  const [supportProfessionals, setSupportProfessionals] = useState<SupportProfessional[]>([]);
   const [reviews, setReviews] = useState<SpaceReview[]>([]);
   const [myReports, setMyReports] = useState<SafetyReport[]>([]);
   const [adminReports, setAdminReports] = useState<SafetyReport[]>([]);
   const [nominations, setNominations] = useState<SpaceNomination[]>([]);
+  const [proNominations, setProNominations] = useState<ProfessionalNomination[]>([]);
 
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
+  const [externalEditArticle, setExternalEditArticle] = useState<Article | null>(null);
   const [trackingOpen, setTrackingOpen] = useState(false);
+  const [translatedByLang, setTranslatedByLang] = useState<
+    Partial<Record<LanguageCode, Record<string, TranslatedArticleFields>>>
+  >({});
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+  const [fatalError, setFatalError] = useState<Error | null>(null);
+
+  if (fatalError) {
+    throw fatalError;
+  }
 
   const handleChangeLang = useCallback((nextLang: LanguageCode) => {
     setLang(nextLang);
@@ -87,10 +106,13 @@ function AppContent() {
 
   const loadPublicData = useCallback(async () => {
     try {
-      const [artSnap, spaceSnap, revSnap] = await Promise.all([
+      const [artSnap, spaceSnap, revSnap, proSnap] = await Promise.all([
         getDocs(query(collection(db, 'articles'), orderBy('createdAt', 'desc'), limit(20))),
         getDocs(query(collection(db, 'safe_spaces'), orderBy('createdAt', 'desc'), limit(30))),
         getDocs(query(collection(db, 'space_reviews'), orderBy('createdAt', 'desc'), limit(60))),
+        getDocs(
+          query(collection(db, 'support_professionals'), orderBy('createdAt', 'desc'), limit(40))
+        ),
       ]);
 
       setDbArticles(
@@ -111,8 +133,18 @@ function AppContent() {
           ...(d.data() as Omit<SpaceReview, 'id'>),
         }))
       );
+      setSupportProfessionals(
+        proSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<SupportProfessional, 'id'>),
+        }))
+      );
     } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'articles|safe_spaces|space_reviews');
+      handleFirestoreError(
+        err,
+        OperationType.LIST,
+        'articles|safe_spaces|space_reviews|support_professionals'
+      );
     }
   }, []);
 
@@ -121,33 +153,40 @@ function AppContent() {
       setMyReports([]);
       setAdminReports([]);
       setNominations([]);
+      setProNominations([]);
       return;
     }
 
     try {
       const mySnap = await getDocs(
-        query(
-          collection(db, 'reports'),
-          where('reporterUid', '==', user.uid),
-          orderBy('createdAt', 'desc'),
-          limit(30)
-        )
+        query(collection(db, 'reports'), where('reporterUid', '==', user.uid), limit(30))
       );
-      setMyReports(
-        mySnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<SafetyReport, 'id'>),
-        }))
-      );
+      const loadedMyReports = mySnap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<SafetyReport, 'id'>),
+      }));
+      loadedMyReports.sort((a, b) => {
+        const aMs = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+        const bMs = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+        return bMs - aMs;
+      });
+      setMyReports(loadedMyReports);
 
       if (isAdminUser(user)) {
-        const [allRepSnap, anonRepSnap, nomSnap] = await Promise.all([
+        const [allRepSnap, anonRepSnap, nomSnap, proNomSnap] = await Promise.all([
           getDocs(query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(40))),
           getDocs(
             query(collection(db, 'anonymous_reports'), orderBy('createdAt', 'desc'), limit(40))
           ),
           getDocs(
             query(collection(db, 'space_nominations'), orderBy('createdAt', 'desc'), limit(40))
+          ),
+          getDocs(
+            query(
+              collection(db, 'professional_nominations'),
+              orderBy('createdAt', 'desc'),
+              limit(40)
+            )
           ),
         ]);
 
@@ -171,39 +210,129 @@ function AppContent() {
             ...(d.data() as Omit<SpaceNomination, 'id'>),
           }))
         );
+        setProNominations(
+          proNomSnap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ProfessionalNomination, 'id'>),
+          }))
+        );
       } else {
         setAdminReports([]);
-        const myNomSnap = await getDocs(
-          query(
-            collection(db, 'space_nominations'),
-            where('nomineeUid', '==', user.uid),
-            limit(20)
-          )
-        );
+        const [myNomSnap, myProNomSnap] = await Promise.all([
+          getDocs(
+            query(
+              collection(db, 'space_nominations'),
+              where('nomineeUid', '==', user.uid),
+              limit(20)
+            )
+          ),
+          getDocs(
+            query(
+              collection(db, 'professional_nominations'),
+              where('nomineeUid', '==', user.uid),
+              limit(20)
+            )
+          ),
+        ]);
         setNominations(
           myNomSnap.docs.map((d) => ({
             id: d.id,
             ...(d.data() as Omit<SpaceNomination, 'id'>),
           }))
         );
+        setProNominations(
+          myProNomSnap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ProfessionalNomination, 'id'>),
+          }))
+        );
       }
     } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'reports|space_nominations');
+      handleFirestoreError(
+        err,
+        OperationType.LIST,
+        'reports|space_nominations|professional_nominations'
+      );
     }
   }, [authReady, user]);
 
   useEffect(() => {
-    void loadPublicData();
+    void loadPublicData().catch((err: unknown) => {
+      setFatalError(err instanceof Error ? err : new Error(String(err)));
+    });
   }, [loadPublicData]);
 
   useEffect(() => {
-    void loadUserData();
+    void loadUserData().catch((err: unknown) => {
+      setFatalError(err instanceof Error ? err : new Error(String(err)));
+    });
   }, [loadUserData]);
 
-  const allArticles = useMemo(
-    () => [...dbArticles, ...getLocalizedSeedArticles(lang)],
-    [dbArticles, lang]
+  useEffect(() => {
+    if (dbArticles.length === 0) return;
+    const hasUncached = dbArticles.some((art) => !getCachedArticleTranslation(art, lang));
+    if (!hasUncached) return;
+
+    const controller = new AbortController();
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const runTranslation = (attempt: number) => {
+      void translateArticlesBatch(dbArticles, lang, controller.signal)
+        .then((translatedMap) => {
+          if (controller.signal.aborted) return;
+          setTranslatedByLang((prev) => ({
+            ...prev,
+            [lang]: { ...(prev[lang] || {}), ...translatedMap },
+          }));
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+          console.error('Could not translate articles:', err);
+          if (attempt < 2 && !controller.signal.aborted) {
+            retryTimer = setTimeout(() => runTranslation(attempt + 1), 1500);
+          }
+        });
+    };
+
+    runTranslation(0);
+
+    return () => {
+      controller.abort();
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [dbArticles, lang]);
+
+  const seedArticles = useMemo(() => getLocalizedSeedArticles(lang), [lang]);
+
+  const seedArticleIds = useMemo(
+    () => new Set(seedArticles.map((s) => s.id)),
+    [seedArticles]
   );
+
+  const dbArticleIds = useMemo(
+    () => new Set(dbArticles.map((a) => a.id)),
+    [dbArticles]
+  );
+
+  const dbById = useMemo(
+    () => new Map(dbArticles.map((a) => [a.id, a])),
+    [dbArticles]
+  );
+
+  const localizedDbArticles = useMemo(() => {
+    const langMap = translatedByLang[lang];
+    return dbArticles.map((art) => {
+      const tr = langMap?.[art.id] ?? getCachedArticleTranslation(art, lang);
+      return applyTranslationFields(art, tr);
+    });
+  }, [dbArticles, lang, translatedByLang]);
+
+  const allArticles = useMemo(() => {
+    const localizedDbById = new Map(localizedDbArticles.map((a) => [a.id, a]));
+    const customDb = localizedDbArticles.filter((a) => !seedArticleIds.has(a.id));
+    const resolvedSeeds = seedArticles.map((s) => localizedDbById.get(s.id) || s);
+    return [...customDb, ...resolvedSeeds];
+  }, [localizedDbArticles, seedArticles, seedArticleIds]);
 
   const selectedArticle = useMemo(
     () => (selectedArticleId ? allArticles.find((a) => a.id === selectedArticleId) || null : null),
@@ -260,6 +389,7 @@ function AppContent() {
           user={user}
           reviews={reviews}
           communitySpaces={communitySpaces}
+          supportProfessionals={supportProfessionals}
           onRefreshData={() => {
             void loadPublicData();
             void loadUserData();
@@ -279,8 +409,8 @@ function AppContent() {
       <footer className="bg-[#F2EFE9] border-t border-[#E6E1D6] py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-xs text-[#57534E]">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2">
-              <BrandLogo className="w-6 h-6 shrink-0" />
+            <div className="inline-flex items-center gap-2.5">
+              <BrandLogo className="h-7" />
               <p className="font-serif text-lg font-semibold text-[#1C1917]">{t.brandName}</p>
             </div>
             <p>{t.footer.tagline}</p>
@@ -335,18 +465,33 @@ function AppContent() {
       <ArticleReaderModal
         t={t}
         article={selectedArticle}
+        canEdit={isAdminUser(user)}
+        onEditClick={(art) => {
+          setSelectedArticleId(null);
+          setExternalEditArticle(dbById.get(art.id) || art);
+          setTrackingOpen(true);
+        }}
         onClose={() => setSelectedArticleId(null)}
         onReportClick={() => scrollToSection('denunciar')}
       />
 
       <TrackingModerationDrawer
         t={t}
+        lang={lang}
         open={trackingOpen}
         onClose={() => setTrackingOpen(false)}
         user={user}
         myReports={myReports}
         adminReports={adminReports}
         nominations={nominations}
+        proNominations={proNominations}
+        supportProfessionals={supportProfessionals}
+        allArticles={allArticles}
+        dbById={dbById}
+        dbArticleIds={dbArticleIds}
+        seedArticleIds={seedArticleIds}
+        externalEditArticle={externalEditArticle}
+        onExternalEditConsumed={() => setExternalEditArticle(null)}
         onRefresh={() => {
           void loadPublicData();
           void loadUserData();

@@ -31,14 +31,14 @@ const ARTICLE_TRANSLATIONS: Record<
         'El respeto en la pista no puede depender de la capacidad individual de esquivar un abrazo incómodo; debe ser una responsabilidad colectiva de la sala.',
       bodyParagraphs: [
         'Durante décadas, la literatura del tango social ha idealizado la milonga como un espacio regido por códigos sutiles y elegantes: la mirada, el cabeceo, la pausa respetuosa entre tandas. Pero para muchas mujeres que frecuentan salones en Europa y América Latina, estos mismos códigos operan a menudo como un muro de silencio cuando alguien traspasa los límites del consentimiento.',
-        'Entre febrero y octubre de este año, el Observatorio Abrazo Seguro ha recogido testimonios en profundidad de bailarinas aficionadas y profesionales. El patrón se repite con precisión: comentarios no solicitados sobre el cuerpo durante la tanda, presión excesiva en la espalda para impedir la separación del abrazo o insistencia a la salida cuando una mujer declina bailar.',
+        'Entre febrero y octubre de este año, el Observatorio Safe Abrazos ha recogido testimonios en profundidad de bailarinas aficionadas y profesionales. El patrón se repite con precisión: comentarios no solicitados sobre el cuerpo durante la tanda, presión excesiva en la espalda para impedir la separación del abrazo o insistencia a la salida cuando una mujer declina bailar.',
         'El factor determinante para que una bailarina regrese o abandone una sala no es la ausencia absoluta de conflictos, sino la respuesta visible de la organización. Cuando una milonga cuenta con una persona referente identificada y un protocolo claro, la percepción de seguridad aumenta de inmediato y las conductas invasivas cesan antes de escalar.',
         'Las experiencias pioneras en Barcelona, Valencia y Buenos Aires demuestran que el equilibrio entre tradición y cuidados no solo es posible, sino que revitaliza las pistas: las prácticas con roles intercambiables y normas explícitas de consentimiento han visto crecer la asistencia de nuevas bailarinas sin miedo a exponerse a situaciones incómodas.',
       ],
       marginNotes: [
         'Nota 01: El 68% de las entrevistadas señala que abandonar la pista a mitad de tanda aún genera estigma social en salas sin protocolo.',
         'Nota 02: Las salas con referente de seguridad visible registran una caída drástica de incidentes repetidos.',
-        'Fuente: Informe anual de convivencia en bailes sociales (2026), Observatorio Abrazo Seguro.',
+        'Fuente: Informe anual de convivencia en bailes sociales (2026), Observatorio Safe Abrazos.',
       ],
     },
     'art-segell-violeta-2026': {
@@ -149,14 +149,14 @@ const ARTICLE_TRANSLATIONS: Record<
         'Respect on the dance floor cannot depend on an individual’s ability to dodge an uncomfortable embrace; it must be the collective responsibility of the hall.',
       bodyParagraphs: [
         'For decades, social tango literature has idealized the milonga as a space governed by subtle, elegant codes: the gaze, the cabeceo, the respectful pause between tandas. Yet for many women attending halls across Europe and Latin America, those same codes often function as a wall of silence when someone crosses consent boundaries.',
-        'Between February and October this year, the Safe Embrace Observatory collected in-depth testimonies from amateur and professional dancers. The pattern repeats clearly: unsolicited remarks about a dancer’s body during a tanda, excessive pressure on the back preventing separation, or persistent following near the exit after declining a dance.',
+        'Between February and October this year, the Safe Abrazos Observatory collected in-depth testimonies from amateur and professional dancers. The pattern repeats clearly: unsolicited remarks about a dancer’s body during a tanda, excessive pressure on the back preventing separation, or persistent following near the exit after declining a dance.',
         'The decisive factor determining whether a woman returns or leaves a venue is not the total absence of friction, but the visible response of organizers. When a milonga has an identified safety contact and a clear protocol, perceived safety rises immediately and invasive behavior stops before escalating.',
         'Pioneering initiatives in Barcelona, Valencia, and Buenos Aires show that balancing tradition and care revitalizes dance floors: role-exchange prácticas with explicit consent norms have seen rapid growth among newcomers without fear of exposure.',
       ],
       marginNotes: [
         'Note 01: 68% of interviewees report that leaving the floor mid-tanda still carries social stigma in halls without a protocol.',
         'Note 02: Venues with a visible safety contact experience a sharp drop in repeat incidents.',
-        'Source: Annual Social Dance Coexistence Report (2026), Safe Embrace Observatory.',
+        'Source: Annual Social Dance Coexistence Report (2026), Safe Abrazos Observatory.',
       ],
     },
     'art-segell-violeta-2026': {
@@ -267,7 +267,7 @@ const ARTICLE_TRANSLATIONS: Record<
         'Le respect sur la piste ne peut dépendre de la capacité individuelle à esquiver une étreinte gênante ; c’est une responsabilité collective de la salle.',
       bodyParagraphs: [
         'Pendant des décennies, la littérature du tango social a idéalisé la milonga comme un espace régi par des codes subtils : le regard, le cabeceo, la pause entre tandas. Mais pour de nombreuses femmes, ces mêmes codes deviennent un mur de silence lorsque le consentement est bafoué.',
-        'Entre février et octobre, l’Observatoire Étreinte Sûre a recueilli des témoignages détaillés de danseuses amatrices et professionnelles. Le schéma revient avec constance : remarques non sollicitées sur le corps, pression excessive empêchant d’ouvrir l’abrazo ou insistance à la sortie après un refus.',
+        'Entre février et octobre, l’Observatoire Safe Abrazos a recueilli des témoignages détaillés de danseuses amatrices et professionnelles. Le schéma revient avec constance : remarques non sollicitées sur le corps, pression excessive empêchant d’ouvrir l’abrazo ou insistance à la sortie après un refus.',
         'Le facteur décisif qui incite une danseuse à revenir ou à partir est la réaction visible de l’organisation. Lorsqu’une milonga dispose d’une personne référente identifiée et d’un protocole clair, le sentiment de sécurité augmente aussitôt.',
         'Les expériences pionnières à Barcelone, Valence et Buenos Aires prouvent que tradition et bienveillance revitalisent les pistes : les prácticas à rôles interchangeables attirent de nouvelles danseuses sans crainte.',
       ],

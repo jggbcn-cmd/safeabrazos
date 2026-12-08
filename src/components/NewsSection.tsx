@@ -137,9 +137,13 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
           </div>
         </div>
 
-        {/* Tier 1: Lead Story (2-column asymmetric split with items-stretch) */}
+        {/* Tier 1: Lead Story (2-column asymmetric split when image present, full width when removed) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch pb-12 border-b border-[#E6E1D6]">
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+          <div
+            className={`${
+              leadArticle.imageUrl ? 'lg:col-span-6' : 'lg:col-span-12'
+            } flex flex-col justify-between space-y-6`}
+          >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
                 <span className="font-semibold text-[#881337]">
@@ -155,7 +159,11 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
                 {leadArticle.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#57534E] leading-relaxed max-w-xl">
+              <p
+                className={`text-base sm:text-lg text-[#57534E] leading-relaxed ${
+                  leadArticle.imageUrl ? 'max-w-xl' : 'max-w-3xl'
+                }`}
+              >
                 {leadArticle.subtitle}
               </p>
 
@@ -186,20 +194,22 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-6 min-h-[280px] lg:min-h-[420px]">
-            <button
-              type="button"
-              onClick={() => onSelectArticle(leadArticle)}
-              className="group block w-full h-full text-left overflow-hidden border border-[#E6E1D6] bg-[#F2EFE9] cursor-pointer"
-              aria-label={leadArticle.title}
-            >
-              <ArticleImage
-                src={leadArticle.imageUrl}
-                alt={leadArticle.title}
-                className="lg:h-full transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-            </button>
-          </div>
+          {leadArticle.imageUrl ? (
+            <div className="lg:col-span-6 min-h-[280px] lg:min-h-[420px]">
+              <button
+                type="button"
+                onClick={() => onSelectArticle(leadArticle)}
+                className="group block w-full h-full text-left overflow-hidden border border-[#E6E1D6] bg-[#F2EFE9] cursor-pointer"
+                aria-label={leadArticle.title}
+              >
+                <ArticleImage
+                  src={leadArticle.imageUrl}
+                  alt={leadArticle.title}
+                  className="lg:h-full transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {/* Full-width Operational Utility Strip below Hero split */}
@@ -250,17 +260,19 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
                 key={article.id}
                 className="group flex flex-col border border-[#E6E1D6] bg-white hover:border-[#1C1917]/40 transition-colors"
               >
-                <button
-                  type="button"
-                  onClick={() => onSelectArticle(article)}
-                  className="aspect-[4/3] w-full overflow-hidden bg-[#F2EFE9] border-b border-[#E6E1D6] cursor-pointer"
-                >
-                  <ArticleImage
-                    src={article.imageUrl}
-                    alt={article.title}
-                    className="transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </button>
+                {article.imageUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectArticle(article)}
+                    className="aspect-[4/3] w-full overflow-hidden bg-[#F2EFE9] border-b border-[#E6E1D6] cursor-pointer"
+                  >
+                    <ArticleImage
+                      src={article.imageUrl}
+                      alt={article.title}
+                      className="transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </button>
+                ) : null}
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2.5">
                     <div className="flex items-center gap-2 text-xs text-[#57534E]">
